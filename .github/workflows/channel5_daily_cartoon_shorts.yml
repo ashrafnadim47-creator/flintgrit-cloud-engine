@@ -1,4 +1,4 @@
-name: Channel 5 - Daily Cartoon Shorts (Drive to YouTube)
+name: Channel 5 - Daily Cartoon Shorts (Drive → YouTube + Meta)
 
 on:
   schedule:
@@ -26,13 +26,21 @@ jobs:
           pip install --upgrade pip
           pip install requests google-api-python-client google-auth-oauthlib google-auth
 
-      - name: Run Cartoon Shorts Drive Uploader
+      - name: Run Cartoon Shorts Drive → YouTube + Meta Uploader
         env:
-          DRIVE_BRIDGE_URL: ${{ secrets.DRIVE_BRIDGE_URL }}
-          CARTOON_FOLDER_ID: "1sIaO2WhNeef3g7u-_OpzOO4DJVazAQmU"
-          YT_CLIENT_ID_CH5: ${{ secrets.YT_CLIENT_ID_CH5 || secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_CH5 || secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_CH5 || secrets.YT_REFRESH_TOKEN }}
+          # Drive API + YouTube Channel 5 (Toon Lore Vault = faraznonstop62@gmail.com)
+          CARTOON_FOLDER_ID:   "1sIaO2WhNeef3g7u-_OpzOO4DJVazAQmU"
+          YT_CLIENT_ID_CH5:    ${{ secrets.YT_CLIENT_ID_CH5 }}
+          YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_CH5 }}
+          YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_CH5 }}
+          # Fallback secret names
+          YT_CH5_CLIENT_ID:    ${{ secrets.YT_CH5_CLIENT_ID }}
+          YT_CH5_CLIENT_SECRET: ${{ secrets.YT_CH5_CLIENT_SECRET }}
+          YT_CH5_REFRESH_TOKEN: ${{ secrets.YT_CH5_REFRESH_TOKEN }}
+          # Meta (Facebook + Instagram) — optional, skipped if missing
+          META_PAGE_TOKEN:     ${{ secrets.META_PAGE_TOKEN }}
+          FB_PAGE_ID:          ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID:          ${{ secrets.IG_USER_ID }}
         run: python daily_cartoon_shorts_uploader.py
 
       - name: Commit and Persist Cartoon History
@@ -41,6 +49,6 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add history_cartoon_shorts.json || true
-          git commit -m "Auto-persist Cartoon Shorts history [skip ci]" || echo "No history changes to commit"
+          git commit -m "Auto-persist Cartoon Shorts history [skip ci]" || echo "No changes to commit"
           git pull --rebase origin main || true
           git push origin main || echo "Push skipped"
