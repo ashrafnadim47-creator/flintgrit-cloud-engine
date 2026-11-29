@@ -1,53 +1,36 @@
 ﻿name: Daily AI Geek Documentary
 
-
 on:
   schedule:
-    # Subah 07:30 AM IST (02:00 UTC) + Shaam 05:00 PM IST (11:30 UTC) - 2x Daily Documentary
+    # Subah 07:30 AM IST (02:00 UTC) + Shaam 05:00 PM IST (11:30 UTC)
     - cron: "0 2 * * *"
     - cron: "30 11 * * *"
   workflow_dispatch:
-    inputs:
-      tts_voice:
-        description: "edge-tts voice (en-US-AndrewNeural or hi-IN-MadhurNeural)"
-        required: false
-        default: "en-US-AndrewNeural"
-
 
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    timeout-minutes: 120
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-
-
       - name: Install Python dependencies
         run: |
           pip install --upgrade pip
-          pip install edge-tts numpy pillow scipy requests google-api-python-client google-auth-oauthlib opencv-python-headless
-
+          pip install requests google-api-python-client google-auth-oauthlib google-auth
 
       - name: Run AI Geek Documentary pipeline
         env:
           DRIVE_BRIDGE_URL: ${{ secrets.DOC_DRIVE_BRIDGE_URL || secrets.DRIVE_BRIDGE_URL }}
           DRIVE_BRIDGE_SECRET: ${{ secrets.DOC_DRIVE_BRIDGE_SECRET || secrets.DRIVE_BRIDGE_SECRET }}
-          TTS_VOICE: ${{ github.event.inputs.tts_voice || 'en-US-AndrewNeural' }}
           YT_CLIENT_ID: ${{ secrets.CHRONICLE_CLIENT_ID || secrets.YT_CLIENT_ID_DOC || secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.CHRONICLE_CLIENT_SECRET || secrets.YT_CLIENT_SECRET_DOC || secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.CHRONICLE_REFRESH_TOKEN || secrets.YT_REFRESH_TOKEN_DOC || secrets.YT_REFRESH_TOKEN }}

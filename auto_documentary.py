@@ -1,27 +1,32 @@
-import base64
-import json
-import os
-import subprocess
-import sys
-import time
-from pathlib import Path
+#!/usr/bin/env python3
+"""
+=============================================================================
+DAILY AI GEEK DOCUMENTARY FAST DRIVE -> YOUTUBE UPLOADER
+Gemini generates voiceover and renders final_documentary.mp4 directly
+into Google Drive (1KfsTib0zr1vRYJc_xEXjNod8hyReCa0e).
+GitHub Actions acts primarily as a fast uploader (~30-60s).
+Handles >45MB files via direct Drive API v3 chunked download.
+=============================================================================
+"""
 
+import os
+import sys
+import json
+import base64
+import datetime
+from pathlib import Path
 import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
-from googleapiclient.http import MediaFileUpload
+from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
+import io
 
-BRIDGE_URL = os.environ["DRIVE_BRIDGE_URL"]
+BRIDGE_URL = os.environ.get("DRIVE_BRIDGE_URL", "")
 BRIDGE_SECRET = os.environ.get("DRIVE_BRIDGE_SECRET", "")
 DRIVE_FOLDER_ID = os.environ.get("DOC_DRIVE_FOLDER_ID", "1KfsTib0zr1vRYJc_xEXjNod8hyReCa0e")
-TTS_VOICE = os.environ.get("TTS_VOICE", "en-US-AndrewNeural")
 WORKDIR = Path("doc_build")
-
-
-import datetime
-import hashlib
-
 HISTORY_FILE = Path("history_documentary.json")
+
 
 def load_doc_history():
     if HISTORY_FILE.exists():
@@ -31,15 +36,17 @@ def load_doc_history():
             return []
     return []
 
-def record_doc_history(vid_id: str, title: str, script_hash: str):
+
+def record_doc_history(vid_id: str, title: str, filename: str):
     history = load_doc_history()
     history.append({
         "video_id": vid_id,
         "title": title,
-        "script_hash": script_hash,
+        "file_name": filename,
         "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))
     })
     HISTORY_FILE.write_text(json.dumps(history[-50:], indent=2), encoding="utf-8")
+
 
 def bridge_params(extra=None):
     params = dict(extra or {})
@@ -48,217 +55,281 @@ def bridge_params(extra=None):
     return params
 
 
-def list_drive_files():
-    if not BRIDGE_URL:
-        print("[AutoDoc] Notice: DRIVE_BRIDGE_URL is not set.", flush=True)
-        return []
-    try:
-        resp = requests.get(BRIDGE_URL, params=bridge_params({"action": "list"}), timeout=60)
-        resp.raise_for_status()
-        data = resp.json()
-        return data.get("files", [])
-    except Exception as e:
-        print(f"[AutoDoc] Notice when querying Drive Bridge: {e}", flush=True)
-        return []
-
-
-def download_drive_file(name: str, dest: Path):
-    resp = requests.get(
-        BRIDGE_URL,
-        params=bridge_params({"action": "get_base64", "name": name}),
-        timeout=120,
+def get_drive_service():
+    client_id = (
+        os.environ.get("CHRONICLE_CLIENT_ID")
+        or os.environ.get("YT_CLIENT_ID_DOC")
+        or os.environ.get("YT_CLIENT_ID")
     )
-    resp.raise_for_status()
-    payload = resp.json()
-    if "error" in payload:
-        raise RuntimeError(payload["error"])
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_bytes(base64.b64decode(payload["base64"]))
-
-
-def upload_drive_resumable(src: Path, mime_type: str):
-    refresh_token = os.environ.get("DRIVE_REFRESH_TOKEN") or os.environ.get("YT_REFRESH_TOKEN", "")
-    if not refresh_token:
-        print("No refresh token available for Drive resumable upload.", flush=True)
+    client_secret = (
+        os.environ.get("CHRONICLE_CLIENT_SECRET")
+        or os.environ.get("YT_CLIENT_SECRET_DOC")
+        or os.environ.get("YT_CLIENT_SECRET")
+    )
+    refresh_token = (
+        os.environ.get("DRIVE_REFRESH_TOKEN")
+        or os.environ.get("CHRONICLE_REFRESH_TOKEN")
+        or os.environ.get("YT_REFRESH_TOKEN_DOC")
+        or os.environ.get("YT_REFRESH_TOKEN")
+    )
+    if not (client_id and client_secret and refresh_token):
         return None
+
     creds = Credentials(
         token=None,
         refresh_token=refresh_token,
         token_uri="https://oauth2.googleapis.com/token",
-        client_id=os.environ["YT_CLIENT_ID"],
-        client_secret=os.environ["YT_CLIENT_SECRET"],
-        scopes=["https://www.googleapis.com/auth/drive.file"],
+        client_id=client_id,
+        client_secret=client_secret,
+        scopes=["https://www.googleapis.com/auth/drive"],
     )
-    drive = build("drive", "v3", credentials=creds)
-    media = MediaFileUpload(str(src), mimetype=mime_type, chunksize=8 * 1024 * 1024, resumable=True)
-    request = drive.files().create(
-        body={"name": src.name, "parents": [DRIVE_FOLDER_ID]},
-        media_body=media,
-        fields="id, webViewLink",
+    return build("drive", "v3", credentials=creds)
+
+
+def get_youtube_service():
+    client_id = (
+        os.environ.get("CHRONICLE_CLIENT_ID")
+        or os.environ.get("YT_CLIENT_ID_DOC")
+        or os.environ.get("YT_CLIENT_ID")
     )
-    response = None
-    while response is None:
-        status, response = request.next_chunk()
-        if status:
-            print(f"Drive upload: {int(status.progress() * 100)}%", flush=True)
-    print(f"Drive backup ID: {response['id']}", flush=True)
-    return response
-
-
-def upload_drive_file(src: Path, mime_type: str):
-    size_mb = src.stat().st_size / (1024 * 1024)
-    if size_mb > 35:
-        print(f"{src.name} is {size_mb:.1f} MB (>35 MB); using Drive Resumable Upload API.", flush=True)
-        return upload_drive_resumable(src, mime_type)
-    b64 = base64.b64encode(src.read_bytes()).decode("ascii")
-    resp = requests.post(
-        BRIDGE_URL,
-        params=bridge_params(),
-        json={"name": src.name, "mimeType": mime_type, "base64": b64},
-        timeout=300,
+    client_secret = (
+        os.environ.get("CHRONICLE_CLIENT_SECRET")
+        or os.environ.get("YT_CLIENT_SECRET_DOC")
+        or os.environ.get("YT_CLIENT_SECRET")
     )
-    resp.raise_for_status()
-    return resp.json()
+    refresh_token = (
+        os.environ.get("CHRONICLE_REFRESH_TOKEN")
+        or os.environ.get("YT_REFRESH_TOKEN_DOC")
+        or os.environ.get("YT_REFRESH_TOKEN")
+    )
+    if not (client_id and client_secret and refresh_token):
+        print("[AutoDoc] YouTube credentials missing.", flush=True)
+        return None
 
-
-def run_cmd(cmd, cwd=WORKDIR):
-    print("+", " ".join(str(c) for c in cmd), flush=True)
-    subprocess.run(cmd, cwd=cwd, check=True)
-
-
-def generate_tts(script_path: Path, out_mp3: Path):
-    for attempt in range(1, 4):
-        try:
-            run_cmd([
-                "edge-tts",
-                "--voice", TTS_VOICE,
-                "--file", script_path.name,
-                "--write-media", out_mp3.name,
-            ])
-            if out_mp3.exists() and out_mp3.stat().st_size > 1000:
-                return
-        except subprocess.CalledProcessError as exc:
-            print(f"edge-tts attempt {attempt} failed: {exc}", flush=True)
-            if attempt < 3:
-                time.sleep(5)
-    raise RuntimeError("edge-tts failed after 3 attempts.")
-
-
-def upload_to_youtube(video_path: Path, meta: dict):
     creds = Credentials(
         token=None,
-        refresh_token=os.environ["YT_REFRESH_TOKEN"],
+        refresh_token=refresh_token,
         token_uri="https://oauth2.googleapis.com/token",
-        client_id=os.environ["YT_CLIENT_ID"],
-        client_secret=os.environ["YT_CLIENT_SECRET"],
+        client_id=client_id,
+        client_secret=client_secret,
         scopes=["https://www.googleapis.com/auth/youtube.upload"],
     )
-    youtube = build("youtube", "v3", credentials=creds)
+    return build("youtube", "v3", credentials=creds)
+
+
+def list_drive_files():
+    if not BRIDGE_URL:
+        print("[AutoDoc] Error: DRIVE_BRIDGE_URL is not set.", flush=True)
+        return []
+    try:
+        resp = requests.get(
+            BRIDGE_URL,
+            params=bridge_params({"action": "list", "folderId": DRIVE_FOLDER_ID}),
+            timeout=60
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return data.get("files", [])
+    except Exception as e:
+        print(f"[AutoDoc] Error listing Drive files: {e}", flush=True)
+        return []
+
+
+def download_file_direct_drive(file_id: str, dest: Path) -> bool:
+    drive = get_drive_service()
+    if not drive:
+        print("[AutoDoc] Drive API v3 service not available; trying fallback.", flush=True)
+        return False
+    try:
+        print(f"[AutoDoc] Downloading via Drive API v3 (File ID: {file_id})...", flush=True)
+        request = drive.files().get_media(fileId=file_id)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with open(dest, "wb") as f:
+            downloader = MediaIoBaseDownload(f, request, chunksize=10 * 1024 * 1024)
+            done = False
+            while not done:
+                status, done = downloader.next_chunk()
+                if status:
+                    print(f"[AutoDoc] Download progress: {int(status.progress() * 100)}%", flush=True)
+        print(f"[AutoDoc] Successfully downloaded: {dest.name} ({dest.stat().st_size} bytes)", flush=True)
+        return True
+    except Exception as e:
+        print(f"[AutoDoc] Drive API direct download failed: {e}", flush=True)
+        return False
+
+
+def download_file_bridge(name: str, file_id: str, dest: Path, size_bytes: int = 0) -> bool:
+    # Important: Apps Script Utilities.base64Encode hits ~50MB limit. If >45MB, use direct Drive API
+    if size_bytes > 45 * 1024 * 1024 or not BRIDGE_URL:
+        if download_file_direct_drive(file_id, dest):
+            return True
+
+    # Try Apps Script get_base64
+    try:
+        resp = requests.get(
+            BRIDGE_URL,
+            params=bridge_params({"action": "get_base64", "name": name, "id": file_id}),
+            timeout=180,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        b64 = payload.get("base64")
+        if b64:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(base64.b64decode(b64))
+            print(f"[AutoDoc] Downloaded via Bridge: {name} ({dest.stat().st_size} bytes)", flush=True)
+            return True
+    except Exception as e:
+        print(f"[AutoDoc] Bridge download error for {name}: {e}", flush=True)
+
+    # Fallback to direct Drive API
+    return download_file_direct_drive(file_id, dest)
+
+
+def rename_drive_file(file_id: str, new_name: str) -> bool:
+    # Try direct Drive API first
+    drive = get_drive_service()
+    if drive:
+        try:
+            drive.files().update(fileId=file_id, body={"name": new_name}).execute()
+            print(f"[AutoDoc] Renamed file via Drive API: {new_name}", flush=True)
+            return True
+        except Exception as e:
+            print(f"[AutoDoc] Drive API rename warning: {e}", flush=True)
+
+    # Fallback to Apps Script Bridge
+    if BRIDGE_URL:
+        try:
+            payload = {
+                "action": "rename_file",
+                "fileId": file_id,
+                "newName": new_name,
+            }
+            if BRIDGE_SECRET:
+                payload["secret"] = BRIDGE_SECRET
+            r = requests.post(BRIDGE_URL, json=payload, timeout=60)
+            if r.ok:
+                print(f"[AutoDoc] Renamed file via Bridge: {new_name}", flush=True)
+                return True
+        except Exception as e:
+            print(f"[AutoDoc] Bridge rename error: {e}", flush=True)
+    return False
+
+
+def upload_to_youtube(video_path: Path, meta: dict) -> str:
+    youtube = get_youtube_service()
+    if not youtube:
+        return ""
+
+    title = meta.get("title", "AI Documentary")
+    description = meta.get("description", "Daily in-depth documentary.\n\nSubscribe for daily deep dives.")
+    tags = meta.get("tags", ["documentary", "history", "geopolitics", "investigation"])
+    privacy_status = meta.get("privacyStatus", "public")
+
     body = {
         "snippet": {
-            "title": meta.get("title", "AI Geek Documentary"),
-            "description": meta.get("description", ""),
-            "tags": meta.get("tags", ["documentary", "history", "geopolitics"]),
-            "categoryId": meta.get("categoryId", "27"),
+            "title": title[:100],
+            "description": description,
+            "tags": tags,
+            "categoryId": meta.get("categoryId", "27"),  # Education
         },
-        "status": {"privacyStatus": meta.get("privacyStatus", "public")},
+        "status": {
+            "privacyStatus": privacy_status,
+            "selfDeclaredMadeForKids": False,
+        },
     }
-    media = MediaFileUpload(str(video_path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
+    media = MediaFileUpload(str(video_path), mimetype="video/mp4", chunksize=10 * 1024 * 1024, resumable=True)
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
     response = None
     while response is None:
         status, response = request.next_chunk()
         if status:
-            print(f"YouTube upload: {int(status.progress() * 100)}%", flush=True)
-    print(f"Uploaded video ID: {response['id']}", flush=True)
-    return response["id"]
+            print(f"[AutoDoc] YouTube upload: {int(status.progress() * 100)}%", flush=True)
+
+    vid_id = response.get("id")
+    print(f"[AutoDoc] SUCCESS! Uploaded video ID: {vid_id} -> https://youtube.com/watch?v={vid_id}", flush=True)
+    return vid_id
+
+
+def cross_post_meta(video_path: Path, meta: dict):
+    token = os.environ.get("META_ACCESS_TOKEN") or os.environ.get("META_PAGE_TOKEN")
+    if not token:
+        return
+    ig_id = os.environ.get("INSTAGRAM_ACCOUNT_ID") or os.environ.get("IG_USER_ID", "")
+    fb_id = os.environ.get("FACEBOOK_PAGE_ID") or os.environ.get("FB_PAGE_ID", "")
+    caption = f"{meta.get('title', 'Documentary')}\n\n{' '.join(['#' + t for t in meta.get('tags', ['Documentary', 'History'])])}"
+
+    try:
+        from meta_reels_publisher import publish_facebook_reel, publish_instagram_reel
+        if fb_id:
+            print(f"[Facebook Reels] Publishing to Page {fb_id}...", flush=True)
+            publish_facebook_reel(str(video_path), caption=caption, page_id=fb_id, access_token=token)
+        if ig_id:
+            print(f"[Instagram Reels] Publishing to Instagram {ig_id}...", flush=True)
+            publish_instagram_reel(str(video_path), caption=caption, ig_user_id=ig_id, access_token=token)
+    except Exception as e:
+        print(f"[Meta Cross-Post Notice]: {e}", flush=True)
 
 
 def main():
+    print("=== DAILY AI GEEK DOCUMENTARY FAST DRIVE -> YOUTUBE UPLOADER ===", flush=True)
     WORKDIR.mkdir(parents=True, exist_ok=True)
+
     files = list_drive_files()
-    valid_files = [
-        f for f in files
-        if not f.get("mimeType", "").startswith("application/vnd.google-apps.")
-        and not f["name"].startswith("archive_")
-    ]
-    names = {f["name"] for f in valid_files}
-    print("Drive files:", sorted(names), flush=True)
+    print(f"[AutoDoc] Total files in folder ({DRIVE_FOLDER_ID}): {len(files)}", flush=True)
 
-    if "script.txt" not in names:
-        print("No script.txt found in Documentary_Auto; exiting cleanly.")
-        sys.exit(0)
-
-    skip = {"final_documentary.mp4", "voiceover.mp3"}
-    for fname in sorted(names):
-        if fname in skip:
+    # Find active final_documentary.mp4 (not archived)
+    doc_file = None
+    meta_file = None
+    for f in files:
+        name = f.get("name", "")
+        if name.startswith("archive_"):
             continue
-        download_drive_file(fname, WORKDIR / fname)
+        if name in ("final_documentary.mp4", "final.mp4") or (name.endswith(".mp4") and "documentary" in name.lower()):
+            doc_file = f
+        elif name in ("metadata.json", "youtube_meta.json"):
+            meta_file = f
 
-    script_content = (WORKDIR / "script.txt").read_text(encoding="utf-8")
-    script_hash = hashlib.sha256(script_content.encode("utf-8")).hexdigest()[:16]
+    if not doc_file:
+        print("[AutoDoc] No active unarchived final_documentary.mp4 found. Exiting cleanly.", flush=True)
+        return
+
+    doc_file_id = doc_file["id"]
+    doc_file_name = doc_file["name"]
+    doc_file_size = int(doc_file.get("size") or 0)
+    print(f"[AutoDoc] Found active documentary video: {doc_file_name} (ID: {doc_file_id}, Size: {doc_file_size} bytes)", flush=True)
+
+    # 1. Download metadata.json
     meta = {}
-    if (WORKDIR / "metadata.json").exists():
-        try:
-            meta = json.loads((WORKDIR / "metadata.json").read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    topic_title = meta.get("title") or "AI Geek Documentary"
-    history = load_doc_history()
-    if any(h.get("script_hash") == script_hash or h.get("title") == topic_title for h in history):
-        print(f"[AutoDoc] Duplicate Detected! Topic '{topic_title}' (hash {script_hash}) was already uploaded to YouTube. Skipping to prevent duplicate upload.", flush=True)
-        sys.exit(0)
+    if meta_file:
+        meta_local = WORKDIR / "metadata.json"
+        if download_file_bridge(meta_file["name"], meta_file["id"], meta_local, int(meta_file.get("size") or 0)):
+            try:
+                meta = json.loads(meta_local.read_text(encoding="utf-8"))
+            except Exception:
+                pass
 
-    vo_mp3 = WORKDIR / "voiceover.mp3"
-    generate_tts(WORKDIR / "script.txt", vo_mp3)
-    try:
-        upload_drive_file(vo_mp3, "audio/mpeg")
-    except Exception as exc:
-        print("Drive voiceover upload warning:", exc, flush=True)
+    # 2. Download final_documentary.mp4
+    video_local = WORKDIR / "final_documentary.mp4"
+    if not download_file_bridge(doc_file_name, doc_file_id, video_local, doc_file_size):
+        print("[AutoDoc] Failed to download video file. Exiting.", flush=True)
+        return
 
-    if (WORKDIR / "align_timing.py").exists():
-        run_cmd(["python3", "align_timing.py"])
-    if (WORKDIR / "board_engine.py").exists():
-        run_cmd(["python3", "board_engine.py"])
-    if (WORKDIR / "vintage_engine.py").exists():
-        run_cmd(["python3", "vintage_engine.py"])
-    if (WORKDIR / "splice.sh").exists() and (WORKDIR / "board_raw.mp4").exists() and (WORKDIR / "vintage_insert.mp4").exists():
-        run_cmd(["bash", "splice.sh"])
-    if (WORKDIR / "sound_bed.py").exists() and (WORKDIR / "cues.json").exists():
-        run_cmd(["python3", "sound_bed.py"])
-    if (WORKDIR / "mix_and_mux.sh").exists():
-        run_cmd(["bash", "mix_and_mux.sh"])
+    # 3. Upload to YouTube as public
+    vid_id = upload_to_youtube(video_local, meta)
 
-    final_mp4 = WORKDIR / "final_documentary.mp4"
-    if not final_mp4.exists():
-        alt = WORKDIR / "final.mp4"
-        if alt.exists():
-            alt.rename(final_mp4)
-        else:
-            raise FileNotFoundError("final_documentary.mp4 was not produced.")
-
-    meta = {}
-    if (WORKDIR / "metadata.json").exists():
-        meta = json.loads((WORKDIR / "metadata.json").read_text(encoding="utf-8"))
-    vid_id = None
-    if os.environ.get("YT_REFRESH_TOKEN"):
-        vid_id = upload_to_youtube(final_mp4, meta)
+    # 4. Optional Meta Cross-Post
     if vid_id:
-        record_doc_history(vid_id, topic_title, script_hash)
+        cross_post_meta(video_local, meta)
 
-    # Auto Cross-Post to Facebook & Instagram
-    try:
-        from meta_reels_publisher import publish_facebook_reel, publish_instagram_reel
-        cap = f"{meta.get('title', 'Chronicle Vault Documentary')}\n\n{meta.get('description', '')[:200]}"
-        publish_facebook_reel(final_mp4, caption=cap)
-        publish_instagram_reel(final_mp4, caption=cap)
-    except Exception as me:
-        print("[Meta Cross-Post] Note:", me, flush=True)
+        # 5. Archive final_documentary.mp4 so it's not re-uploaded
+        today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        archived_name = f"archive_{today_str}_{doc_file_name}"
+        rename_drive_file(doc_file_id, archived_name)
 
-    try:
-        upload_drive_file(final_mp4, "video/mp4")
-    except Exception as exc:
-        print("Drive video backup skipped:", exc, flush=True)
+        # Record in history
+        record_doc_history(vid_id, meta.get("title", doc_file_name), doc_file_name)
+        print(f"[AutoDoc] Completed! Video archived as: {archived_name}", flush=True)
 
 
 if __name__ == "__main__":
