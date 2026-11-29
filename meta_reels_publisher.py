@@ -23,8 +23,7 @@ def publish_instagram_reel(video_path, caption="", ig_user_id=None, access_token
         return None
 
     file_size = video_path.stat().st_size
-    print(f"
-[Instagram Publisher] Initiating Instagram Reel Upload: '{video_path.name}' ({file_size / (1024*1024):.2f} MB)...")
+    print(f"[Instagram Publisher] Initiating Instagram Reel Upload: '{video_path.name}' ({file_size / (1024*1024):.2f} MB)...")
 
     try:
         # Step 1: Create Resumable Container
