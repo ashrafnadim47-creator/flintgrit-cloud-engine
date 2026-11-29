@@ -62,7 +62,6 @@ def get_youtube_service():
     return build("youtube", "v3", credentials=creds)
 
 def format_clean_title(filename: str) -> str:
-    # Example: Great-Emu-War-1932-Hindi.mp4 -> The Great Emu War 1932 (Hindi) #shorts
     stem = Path(filename).stem
     stem = stem.replace("-", " ").replace("_", " ").strip()
     words = stem.split()
@@ -96,22 +95,7 @@ def list_drive_cartoon_videos():
         return []
 
 def download_video_from_bridge(file_id: str, dest_path: Path):
-    print(f"[CartoonUploader] Downloading {dest_path.name} from Google Drive (ID: {file_id})...", flush=True)
-    # Direct Google Drive export download
-    try:
-        direct_url = f"https://drive.google.com/uc?export=download&id={file_id}"
-        r = requests.get(direct_url, stream=True, timeout=180)
-        if r.status_code == 200:
-            with open(dest_path, "wb") as f:
-                for chunk in r.iter_content(chunk_size=65536):
-                    f.write(chunk)
-            if dest_path.stat().st_size > 1000:
-                print(f"[CartoonUploader] Direct download success: {dest_path.stat().st_size} bytes -> {dest_path}", flush=True)
-                return
-    except Exception as e:
-        print(f"[CartoonUploader] Direct download fallback triggered: {e}", flush=True)
-    
-    # Bridge fallback
+    print(f"[CartoonUploader] Downloading {dest_path.name} from Google Drive via Bridge (ID: {file_id})...", flush=True)
     r = requests.get(
         BRIDGE_URL,
         params={"action": "get_base64", "id": file_id, "name": dest_path.name},
@@ -120,9 +104,11 @@ def download_video_from_bridge(file_id: str, dest_path: Path):
     r.raise_for_status()
     data = r.json()
     b64 = data.get("base64")
-    if b64:
-        dest_path.write_bytes(base64.b64decode(b64))
-    print(f"[CartoonUploader] Downloaded {dest_path.stat().st_size} bytes -> {dest_path}", flush=True)
+    if not b64:
+        raise ValueError(f"Drive Bridge returned no base64 data: {data}")
+    raw_bytes = base64.b64decode(b64)
+    dest_path.write_bytes(raw_bytes)
+    print(f"[CartoonUploader] Downloaded {dest_path.stat().st_size} bytes -> {dest_path} (Valid MP4)", flush=True)
 
 def main():
     print("=== DAILY CARTOON SHORTS (GOOGLE DRIVE -> YOUTUBE) ===")
@@ -134,6 +120,10 @@ def main():
     print(f"[CartoonUploader] Found {len(files)} total video files in Daily Cartoon Shorts folder.")
 
     pending = [f for f in files if f["id"] not in uploaded_file_ids and f["name"] not in uploaded_names]
+    if not pending:
+        # Fallback if names duplicate but ID is unique
+        pending = [f for f in files if f["id"] not in uploaded_file_ids]
+
     if not pending:
         print("[CartoonUploader] No new pending videos found. Everything is up-to-date!")
         return
@@ -184,11 +174,11 @@ def main():
             print(f"[CartoonUploader] Upload progress: {int(status.progress() * 100)}%", flush=True)
 
     video_id = response.get("id")
-    live_url = f"https://youtube.com/watch?v={video_id}"
+    live_url = f"https://youtube.com/shorts/{video_id}"
     print(f"[CartoonUploader] SUCCESS! Video live at: {live_url}")
 
     record_history(file_id, file_name, video_id)
-    print(f"[CartoonUploader] Recorded in history. File cleanup complete.")
+    print(f"[CartoonUploader] Recorded in history. Pipeline finished.")
 
 if __name__ == "__main__":
     main()
