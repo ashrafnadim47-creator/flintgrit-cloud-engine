@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 =============================================================================
 DAILY AI GEEK DOCUMENTARY FAST DRIVE -> YOUTUBE UPLOADER
@@ -278,20 +278,33 @@ def main():
     files = list_drive_files()
     print(f"[AutoDoc] Total files in folder ({DRIVE_FOLDER_ID}): {len(files)}", flush=True)
 
-    # Find active final_documentary.mp4 (not archived)
+    # Find active documentary MP4: prefers latest YYYY-MM-DD_*.mp4, or final_documentary.mp4
     doc_file = None
     meta_file = None
+    dated_mp4s = []
+    
     for f in files:
         name = f.get("name", "")
-        if name.startswith("archive_"):
+        if name.startswith("archive_") or name.startswith("temp_"):
             continue
-        if name in ("final_documentary.mp4", "final.mp4") or (name.endswith(".mp4") and "documentary" in name.lower()):
-            doc_file = f
+        # Check for YYYY-MM-DD_*.mp4 pattern
+        import re
+        if re.match(r'^\d{4}-\d{2}-\d{2}_.*\.mp4$', name, re.IGNORECASE):
+            dated_mp4s.append(f)
+        elif name in ("final_documentary.mp4", "final.mp4") or (name.endswith(".mp4") and "documentary" in name.lower()):
+            if not doc_file:
+                doc_file = f
         elif name in ("metadata.json", "youtube_meta.json"):
             meta_file = f
 
+    # If dated MP4s exist, sort to pick the newest one
+    if dated_mp4s:
+        dated_mp4s.sort(key=lambda x: x.get("name", ""), reverse=True)
+        doc_file = dated_mp4s[0]
+        print(f"[AutoDoc] Picked latest dated MP4: {doc_file.get('name')}", flush=True)
+
     if not doc_file:
-        print("[AutoDoc] No active unarchived final_documentary.mp4 found. Exiting cleanly.", flush=True)
+        print("[AutoDoc] No active unarchived documentary MP4 (neither YYYY-MM-DD_*.mp4 nor final_documentary.mp4) found. Exiting cleanly.", flush=True)
         return
 
     doc_file_id = doc_file["id"]
