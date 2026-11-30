@@ -2,9 +2,10 @@
 
 on:
   schedule:
-    # Subah 07:30 AM IST (02:00 UTC) + Shaam 05:00 PM IST (11:30 UTC)
-    - cron: "0 2 * * *"
-    - cron: "30 11 * * *"
+    # Dopahar 01:00 PM IST (07:28 UTC) - Same as GTA
+    - cron: "28 7 * * *"
+    # Shaam 05:00 PM IST (11:28 UTC)
+    - cron: "28 11 * * *"
   workflow_dispatch:
 
 jobs:

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * =============================================================================
  * MASTER GOOGLE APPS SCRIPT: DRIVE BRIDGE + AUTOMATIC WORKFLOW TRIGGERS
  * Faraz Sir's Multi-Channel Cloud Engine (Shadow Will + GTA + Chronicle Vault)
@@ -75,6 +75,33 @@ function triggerHistoryShorts() {
 }
 
 // 4. Shaam 5:00 PM IST (Chronicle Vault - AI Geek Documentary)
+function triggerCartoonShorts() {
+  Logger.log("Triggering Cartoon Shorts (Toon Lore Vault)...");
+  triggerWorkflow("channel5_daily_cartoon_shorts.yml");
+}
+
+function triggerStickmanVS() {
+  Logger.log("Triggering Stickman VS (Stick Clash Arena)...");
+  const url = "https://api.github.com/repos/ashrafnadim47-creator/stickman-vs-auto/actions/workflows/daily_vs_video.yml/dispatches";
+  const payload = { ref: "main" };
+  const options = {
+    method: "post",
+    headers: {
+      "Authorization": "Bearer " + GITHUB_TOKEN,
+      "Accept": "application/vnd.github+json",
+      "User-Agent": "Google-Apps-Script-Cloud-Trigger"
+    },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  };
+  try {
+    const res = UrlFetchApp.fetch(url, options);
+    Logger.log("Stickman Trigger Response: " + res.getResponseCode());
+  } catch (err) {
+    Logger.log("Stickman Trigger Error: " + err);
+  }
+}
+
 function triggerDocumentary() {
   Logger.log("Triggering AI Geek Documentary...");
   triggerWorkflow("daily_documentary.yml");
@@ -100,6 +127,33 @@ function setupAllDailyTriggers() {
     .everyDays(1)
     .inTimezone("Asia/Kolkata")
     .create();
+
+    // 1b. Cartoon Shorts (Toon Lore Vault) - Dopahar 1:00 PM IST
+    ScriptApp.newTrigger("triggerCartoonShorts")
+      .timeBased()
+      .atHour(13)
+      .nearMinute(0)
+      .everyDays(1)
+      .inTimezone("Asia/Kolkata")
+      .create();
+
+    // 1c. Stickman VS (Stick Clash Arena) - Dopahar 1:00 PM IST
+    ScriptApp.newTrigger("triggerStickmanVS")
+      .timeBased()
+      .atHour(13)
+      .nearMinute(0)
+      .everyDays(1)
+      .inTimezone("Asia/Kolkata")
+      .create();
+
+    // 1d. AI Geek Documentary - Dopahar 1:00 PM IST
+    ScriptApp.newTrigger("triggerDocumentary")
+      .timeBased()
+      .atHour(13)
+      .nearMinute(0)
+      .everyDays(1)
+      .inTimezone("Asia/Kolkata")
+      .create();
 
   // 2. Shadow Will (Merged 3D+2D) - Shaam 7:00 PM IST (19:00)
   ScriptApp.newTrigger("triggerShadowWill")
