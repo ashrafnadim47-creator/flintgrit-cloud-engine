@@ -54,16 +54,8 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: |
-          echo "=== RUNNING VICE CITY PULSE AUTONOMOUS GTA CLIPPER ==="
-          EXTRA_ARGS=""
-          if [ "${{ github.event.inputs.upload_to_youtube }}" = "false" ]; then
-            EXTRA_ARGS="--no-upload"
-          fi
-          if [ -n "${{ github.event.inputs.custom_stream_url }}" ]; then
-            python gta_speed_stream_clipper.py "${{ github.event.inputs.custom_stream_url }}" $EXTRA_ARGS
-          else
-            python gta_speed_stream_clipper.py $EXTRA_ARGS
-          fi
+          echo "=== RUNNING VICE CITY PULSE GTA V VS GTA 6 SPLIT-SCREEN ==="
+          python gta_v_vs_gta6_comparison.py
 
       - name: Commit and Persist GTA Clip History
         if: always()
