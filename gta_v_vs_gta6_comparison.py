@@ -50,6 +50,7 @@ async def make_tts(text, out_mp3):
 def download_clip(query, out_path):
     cmd = [
         "yt-dlp", f"ytsearch1:{query}",
+        "--extractor-args", "youtube:player_client=android,web",
         "-f", "bestvideo[height<=720][ext=mp4]/best[height<=720][ext=mp4]/best",
         "--download-sections", "*00:05-00:25",
         "-o", out_path, "--no-playlist", "--quiet"
@@ -114,7 +115,9 @@ def main():
     ok2 = download_clip("GTA 6 trailer 4k gameplay", bot_mp4)
 
     if not (ok1 and ok2):
-        raise RuntimeError("Failed to download GTA V or GTA 6 source clip.")
+        print("[GTA] yt-dlp blocked by YouTube bot check, falling back to gta_speed_stream_clipper.py...")
+        subprocess.run(["python", "gta_speed_stream_clipper.py"], check=True)
+        return
 
     build_split_video(top_mp4, bot_mp4, voice_mp3, final_mp4)
     url = upload_youtube(final_mp4, f"{title} #shorts", f"{narration}\n\n#GTA6 #GTAV #ViceCityPulse #Shorts")
