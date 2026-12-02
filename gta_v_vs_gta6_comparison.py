@@ -47,16 +47,24 @@ async def make_tts(text, out_mp3):
     comm = edge_tts.Communicate(text, "hi-IN-MadhurNeural", rate="+8%")
     await comm.save(out_mp3)
 
-def download_clip(query, out_path):
-    cmd = [
-        "yt-dlp", f"ytsearch1:{query}",
-        "--extractor-args", "youtube:player_client=android,web",
-        "-f", "bestvideo[height<=720][ext=mp4]/best[height<=720][ext=mp4]/best",
-        "--download-sections", "*00:05-00:25",
-        "-o", out_path, "--no-playlist", "--quiet"
-    ]
-    subprocess.run(cmd, check=False, timeout=90)
-    return os.path.exists(out_path) and os.path.getsize(out_path) > 10000
+def download_clip(category_slug, out_path):
+    try:
+        import urllib.request
+        req = urllib.request.Request(
+            f"https://kick.com/api/v2/clips?category={category_slug}&sort=view&time=week",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+        )
+        data = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+        clips = data.get("clips") or []
+        if clips:
+            clip_url = clips[0].get("clip_url") or clips[0].get("video_url")
+            if clip_url:
+                subprocess.run(["yt-dlp", clip_url, "-o", out_path, "--quiet"], check=False, timeout=90)
+                if os.path.exists(out_path) and os.path.getsize(out_path) > 10000:
+                    return True
+    except Exception as e:
+        print(f"[Kick] {category_slug} fetch error: {e}")
+    return False
 
 def build_split_video(top_mp4, bot_mp4, voice_mp3, final_mp4):
     vf = (
@@ -111,11 +119,11 @@ def main():
     final_mp4 = os.path.join(OUT_DIR, f"gta_vs_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4")
 
     asyncio.run(make_tts(narration, voice_mp3))
-    ok1 = download_clip("GTA 5 gameplay no copyright 4k", top_mp4)
-    ok2 = download_clip("GTA 6 trailer 4k gameplay", bot_mp4)
+    ok1 = download_clip("grand-theft-auto-v", top_mp4)
+    ok2 = download_clip("grand-theft-auto-vi", bot_mp4)
 
     if not (ok1 and ok2):
-        print("[GTA] yt-dlp blocked by YouTube bot check, falling back to gta_speed_stream_clipper.py...")
+        print("[GTA] Kick dual-clip unavailable, falling back to gta_speed_stream_clipper.py...")
         subprocess.run(["python", "gta_speed_stream_clipper.py"], check=True)
         return
 
