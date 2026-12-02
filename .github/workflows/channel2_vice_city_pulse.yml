@@ -52,8 +52,8 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: |
-          echo "=== RUNNING VICE CITY PULSE KICK.COM GTA V VS GTA 6 ==="
-          python gta_v_vs_gta6_comparison.py
+          echo "=== RUNNING VICE CITY PULSE AUTONOMOUS GTA CLIPPER ==="
+          python gta_speed_stream_clipper.py
 
       - name: Commit and Persist GTA Clip History
         if: always()
