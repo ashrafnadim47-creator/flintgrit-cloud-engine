@@ -146,16 +146,7 @@ function setupAllDailyTriggers() {
       .inTimezone("Asia/Kolkata")
       .create();
 
-    // 1d. AI Geek Documentary - Dopahar 1:00 PM IST
-    ScriptApp.newTrigger("triggerDocumentary")
-      .timeBased()
-      .atHour(13)
-      .nearMinute(0)
-      .everyDays(1)
-      .inTimezone("Asia/Kolkata")
-      .create();
-
-  // 2. Shadow Will (Merged 3D+2D) - Shaam 7:00 PM IST (19:00)
+  // 2. Shadow Will (Daily Islamic Shorts) - Shaam 7:00 PM IST (19:00)
   ScriptApp.newTrigger("triggerShadowWill")
     .timeBased()
     .atHour(19)
