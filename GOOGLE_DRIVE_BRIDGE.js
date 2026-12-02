@@ -155,20 +155,11 @@ function setupAllDailyTriggers() {
     .inTimezone("Asia/Kolkata")
     .create();
 
-  // 3. History Shorts Run 1 (Voiceover generation) - Subah 8:25 AM IST
-  ScriptApp.newTrigger("triggerHistoryShorts")
-    .timeBased()
-    .atHour(8)
-    .nearMinute(25)
-    .everyDays(1)
-    .inTimezone("Asia/Kolkata")
-    .create();
-
-  // 4. History Shorts Run 2 (Video upload) - Subah 9:15 AM IST
+  // 3. History Shorts (Drive -> YouTube) - Subah 9:00 AM IST
   ScriptApp.newTrigger("triggerHistoryShorts")
     .timeBased()
     .atHour(9)
-    .nearMinute(15)
+    .nearMinute(0)
     .everyDays(1)
     .inTimezone("Asia/Kolkata")
     .create();
