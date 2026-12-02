@@ -1,9 +1,6 @@
 name: Channel 5 - Daily Cartoon Shorts (Drive → YouTube + Meta)
 
 on:
-  schedule:
-    # Daily 01:00 PM IST (07:28 UTC) - Same as GTA
-    - cron: '28 7 * * *'
   workflow_dispatch:
 
 permissions:

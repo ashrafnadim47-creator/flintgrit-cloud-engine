@@ -1,9 +1,6 @@
 name: Channel 1 - Daily Islamic Shorts (Drive → YouTube)
 
 on:
-  schedule:
-    # Daily ~7:00 PM IST (13:28 UTC)
-    - cron: '28 13 * * *'
   workflow_dispatch:
     inputs:
       format:
