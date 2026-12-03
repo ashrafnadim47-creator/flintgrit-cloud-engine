@@ -36,8 +36,8 @@ jobs:
           YT_CH5_REFRESH_TOKEN: ${{ secrets.YT_CH5_REFRESH_TOKEN }}
           # Meta (Facebook + Instagram) — optional, skipped if missing
           META_PAGE_TOKEN:     ${{ secrets.META_PAGE_TOKEN }}
-          FB_PAGE_ID:          ${{ secrets.FB_PAGE_ID }}
-          IG_USER_ID:          ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID:          "1268457389686940"
+          IG_USER_ID:          "17841417559445496"
         run: python daily_cartoon_shorts_uploader.py
 
       - name: Commit and Persist Cartoon History
