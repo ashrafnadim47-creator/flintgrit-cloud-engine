@@ -1,8 +1,6 @@
 ﻿name: Daily AI Geek Documentary
 
 on:
-    # Shaam 05:00 PM IST (11:28 UTC)
-    - cron: "28 11 * * *"
   workflow_dispatch:
 
 jobs:
