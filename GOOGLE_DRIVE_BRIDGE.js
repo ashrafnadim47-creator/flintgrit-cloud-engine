@@ -80,6 +80,11 @@ function triggerCartoonShorts() {
   triggerWorkflow("channel5_daily_cartoon_shorts.yml");
 }
 
+function triggerFlintAndGrit() {
+  Logger.log("Triggering Flint & Grit (Channel 3)...");
+  triggerWorkflow("channel3_flint_and_grit.yml");
+}
+
 function triggerStickmanVS() {
   Logger.log("Triggering Stickman VS (Stick Clash Arena)...");
   const url = "https://api.github.com/repos/ashrafnadim47-creator/stickman-vs-auto/actions/workflows/daily_vs_video.yml/dispatches";
@@ -139,6 +144,15 @@ function setupAllDailyTriggers() {
 
     // 1c. Stickman VS (Stick Clash Arena) - Dopahar 1:00 PM IST
     ScriptApp.newTrigger("triggerStickmanVS")
+      .timeBased()
+      .atHour(13)
+      .nearMinute(0)
+      .everyDays(1)
+      .inTimezone("Asia/Kolkata")
+      .create();
+
+    // 1d. Flint & Grit (Channel 3) - Dopahar 1:00 PM IST
+    ScriptApp.newTrigger("triggerFlintAndGrit")
       .timeBased()
       .atHour(13)
       .nearMinute(0)
