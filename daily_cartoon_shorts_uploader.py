@@ -86,6 +86,24 @@ def format_clean_title(filename: str) -> str:
     clean_title = " ".join(clean_words)
     return f"{clean_title} {TITLE_SUFFIX}".strip()
 
+def fetch_drive_json_metadata(folder_html: str, stem: str):
+    """If a matching <stem>.json, metadata.json, or youtube_meta.json exists in the folder, download & parse it."""
+    candidates = [f"{stem}.json", "youtube_meta.json", "metadata.json"]
+    for cand in candidates:
+        for item in re.finditer(r'aria-label="([^"]*\.json)[^"]*"', folder_html):
+            name = item.group(1).strip()
+            if name.lower() == cand.lower():
+                snippet = folder_html[item.start():item.start()+600]
+                m_id = re.search(r'data-id="([a-zA-Z0-9_-]+)"', snippet)
+                if m_id:
+                    try:
+                        url = f"https://drive.usercontent.google.com/download?id={m_id.group(1)}&export=download&confirm=t"
+                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+                        return json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8'))
+                    except Exception:
+                        pass
+    return {}
+
 def list_cartoon_videos_from_drive():
     folder_ids = [fid.strip() for fid in CARTOON_FOLDER_ID.split(",") if fid.strip()]
     files = []
@@ -106,7 +124,7 @@ def list_cartoon_videos_from_drive():
             if m_id:
                 fid = m_id.group(1)
                 if not any(f['id'] == fid for f in files):
-                    files.append({'name': name, 'id': fid})
+                    files.append({'name': name, 'id': fid, 'html': html})
 
     print(f"[CartoonUploader] Found {len(files)} MP4 files across {len(folder_ids)} folder(s):", flush=True)
     for f in files:
@@ -163,14 +181,15 @@ def main():
         print("[CartoonUploader] YouTube service unavailable. Aborting upload.")
         sys.exit(1)
 
-    title = format_clean_title(file_name)
-    description = (
+    drive_meta = fetch_drive_json_metadata(target.get("html", ""), Path(file_name).stem)
+    title = drive_meta.get("title") or format_clean_title(file_name)
+    description = drive_meta.get("description") or (
         f"{title}\n\n"
         f"{CHANNEL_DESC_LINE}\n\n"
         "Subscribe for daily uploads!\n\n"
         + " ".join(f"#{t}" for t in CHANNEL_TAGS[:6])
     )
-    tags = CHANNEL_TAGS
+    tags = drive_meta.get("tags") or CHANNEL_TAGS
 
     body = {
         "snippet": {
