@@ -14,6 +14,8 @@ from googleapiclient.http import MediaFileUpload
 
 BRIDGE_URL = os.environ.get("DRIVE_BRIDGE_URL", "").strip()
 FOLDER_ID = os.environ.get("DOC_FOLDER_ID", "1KfsTib0zr1vRYJc_xEXjNod8hyReCa0e").strip()
+UPLOAD_MODE = os.environ.get("UPLOAD_MODE", "auto").strip().lower()
+DOC_STATE_FILE = "history_documentary_unlisted.json"
 
 def bridge_get(params):
     r = requests.get(BRIDGE_URL, params=params, timeout=60)
@@ -55,7 +57,7 @@ def upload_youtube(video_path, meta):
             "categoryId": str(meta.get("categoryId", "28")),
         },
         "status": {
-            "privacyStatus": meta.get("privacyStatus", "public"),
+            "privacyStatus": "unlisted" if UPLOAD_MODE == "upload_unlisted" else meta.get("privacyStatus", "public"),
             "selfDeclaredMadeForKids": False,
         },
     }
@@ -63,7 +65,10 @@ def upload_youtube(video_path, meta):
     resp = yt.videos().insert(part="snippet,status", body=body, media_body=media).execute()
     vid_id = resp.get("id")
     url = f"https://youtube.com/watch?v={vid_id}"
-    print(f"[Doc] UPLOADED: {url}")
+    print(f"[Doc] UPLOADED ({'UNLISTED' if UPLOAD_MODE == 'upload_unlisted' else 'PUBLIC'}): {url}")
+    if UPLOAD_MODE == "upload_unlisted":
+        with open(DOC_STATE_FILE, "w", encoding="utf-8") as sf:
+            json.dump({"video_id": vid_id, "published": False}, sf)
     if os.path.exists("thumbnail.jpg"):
         try:
             yt.thumbnails().set(videoId=vid_id, media_body=MediaFileUpload("thumbnail.jpg", mimetype="image/jpeg")).execute()
@@ -72,7 +77,27 @@ def upload_youtube(video_path, meta):
             print(f"[Doc] Thumbnail skipped: {e}")
     return url
 
+def publish_unlisted_doc():
+    if not os.path.exists(DOC_STATE_FILE):
+        print("[Doc] No unlisted documentary pending publish.")
+        return
+    with open(DOC_STATE_FILE, "r", encoding="utf-8") as sf:
+        st = json.load(sf)
+    if st.get("published") or not st.get("video_id"):
+        print("[Doc] Pending documentary already published.")
+        return
+    creds = Credentials(token=None, refresh_token=os.environ.get("YT_REFRESH_TOKEN"), token_uri="https://oauth2.googleapis.com/token", client_id=os.environ.get("YT_CLIENT_ID"), client_secret=os.environ.get("YT_CLIENT_SECRET"))
+    yt = build("youtube", "v3", credentials=creds)
+    yt.videos().update(part="status", body={"id": st["video_id"], "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).execute()
+    st["published"] = True
+    with open(DOC_STATE_FILE, "w", encoding="utf-8") as sf:
+        json.dump(st, sf)
+    print(f"[Doc] PUBLISHED PUBLIC: https://youtube.com/watch?v={st['video_id']}")
+
 def main():
+    if UPLOAD_MODE == "make_public":
+        publish_unlisted_doc()
+        return
     if not BRIDGE_URL:
         raise RuntimeError("DRIVE_BRIDGE_URL secret is missing.")
 

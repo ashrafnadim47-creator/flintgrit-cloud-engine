@@ -56,12 +56,13 @@ function triggerWorkflow(workflowFile, inputs) {
   }
 }
 
-// Morning 8:00 AM IST: Upload Unlisted on Ch1, Ch2, Ch3, Ch5
+// Morning 6:00 AM IST: Upload Unlisted on Ch1, Ch2, Ch3, Ch5 & Documentary
 function morningUploadUnlistedAll() {
   triggerWorkflow("channel1_shadow_will_unified.yml", { mode: "upload_unlisted", format: "short" });
   triggerWorkflow("channel2_vice_city_pulse.yml", { mode: "upload_unlisted" });
   triggerWorkflow("channel3_flint_and_grit.yml", { mode: "upload_unlisted" });
   triggerWorkflow("channel5_daily_cartoon_shorts.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("daily_documentary.yml", { mode: "upload_unlisted" });
 }
 
 // 1. Dopahar 1:00 PM IST (Ch2 - Make Public)
@@ -112,8 +113,8 @@ function triggerStickmanVS() {
 }
 
 function triggerDocumentary() {
-  Logger.log("Triggering AI Geek Documentary...");
-  triggerWorkflow("daily_documentary.yml");
+  Logger.log("Publishing AI Geek Documentary...");
+  triggerWorkflow("daily_documentary.yml", { mode: "make_public" });
 }
 
 // =============================================================================

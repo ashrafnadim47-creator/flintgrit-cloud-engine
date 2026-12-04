@@ -2,6 +2,11 @@
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'upload_unlisted | make_public | auto'
+        required: false
+        default: 'auto'
 
 jobs:
   build-and-upload:
@@ -30,8 +35,17 @@ jobs:
 
       - name: Join Split Parts & Upload Documentary
         env:
+          UPLOAD_MODE: ${{ github.event.inputs.mode || 'auto' }}
           DRIVE_BRIDGE_URL: ${{ secrets.DRIVE_BRIDGE_URL }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python auto_documentary.py
+
+      - name: Commit State
+        if: always()
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add history_documentary_unlisted.json || true
+          git diff --staged --quiet || (git commit -m "chore: update documentary unlisted state" && git push)
