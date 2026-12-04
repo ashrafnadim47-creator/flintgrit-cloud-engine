@@ -22,7 +22,12 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
 CARTOON_FOLDER_ID = os.environ.get("CARTOON_FOLDER_ID", "1sIaO2WhNeef3g7u-_OpzOO4DJVazAQmU")
-HISTORY_FILE = Path("history_cartoon_shorts.json")
+HISTORY_FILE = Path(os.environ.get("HISTORY_FILE", "history_cartoon_shorts.json"))
+CHANNEL_NAME = os.environ.get("CHANNEL_NAME", "Toon Lore Vault")
+CHANNEL_TAGS = [t.strip() for t in os.environ.get("CHANNEL_TAGS", "shorts,animation,cartoon,story,history,hindi").split(",") if t.strip()]
+CHANNEL_CATEGORY = os.environ.get("CHANNEL_CATEGORY", "1")
+TITLE_SUFFIX = os.environ.get("TITLE_SUFFIX", "#shorts #animation")
+CHANNEL_DESC_LINE = os.environ.get("CHANNEL_DESC_LINE", "Welcome to Toon Lore Vault! Daily animated historical shorts and cartoons.")
 
 def load_history():
     if HISTORY_FILE.exists():
@@ -79,7 +84,7 @@ def format_clean_title(filename: str) -> str:
         else:
             clean_words.append(w.capitalize())
     clean_title = " ".join(clean_words)
-    return f"{clean_title} #shorts #animation"
+    return f"{clean_title} {TITLE_SUFFIX}".strip()
 
 def list_cartoon_videos_from_drive():
     url = f"https://drive.google.com/drive/folders/{CARTOON_FOLDER_ID}"
@@ -159,18 +164,18 @@ def main():
     title = format_clean_title(file_name)
     description = (
         f"{title}\n\n"
-        "Welcome to Toon Lore Vault! Daily animated historical shorts and cartoons.\n\n"
-        "Subscribe for daily animations!\n\n"
-        "#shorts #animation #cartoon #animatedstories #history #hindi #viral"
+        f"{CHANNEL_DESC_LINE}\n\n"
+        "Subscribe for daily uploads!\n\n"
+        + " ".join(f"#{t}" for t in CHANNEL_TAGS[:6])
     )
-    tags = ["shorts", "animation", "cartoon", "story", "animated short", "history", "hindi", "toon"]
+    tags = CHANNEL_TAGS
 
     body = {
         "snippet": {
             "title": title[:100],
             "description": description,
             "tags": tags,
-            "categoryId": "1",  # Film & Animation
+            "categoryId": str(CHANNEL_CATEGORY),
         },
         "status": {
             "privacyStatus": "public",
@@ -178,7 +183,7 @@ def main():
         },
     }
 
-    print(f"[CartoonUploader] Uploading to Toon Lore Vault as: '{title}'...")
+    print(f"[CartoonUploader] Uploading to {CHANNEL_NAME} as: '{title}'...")
     media = MediaFileUpload(str(local_path), mimetype="video/mp4", resumable=True)
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
 

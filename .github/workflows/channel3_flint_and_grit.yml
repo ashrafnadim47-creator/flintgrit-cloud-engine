@@ -26,6 +26,12 @@ jobs:
       - name: Run Flint & Grit Drive → YouTube + Meta Uploader
         env:
           CARTOON_FOLDER_ID:    "15h0Mkf30V0_wmdhZ8iscn1SXzgbce0j_"
+          HISTORY_FILE:         "history_ch3_flint_grit.json"
+          CHANNEL_NAME:         "Grow Edge Meanwhile"
+          CHANNEL_CATEGORY:     "27"
+          TITLE_SUFFIX:         "#shorts #health #facts"
+          CHANNEL_TAGS:         "shorts,health,facts,science,lifestyle,hindi,tips"
+          CHANNEL_DESC_LINE:    "Daily health myths, science facts, and practical lifestyle insights."
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_CH3 }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_CH3 }}
           YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_CH3 }}
