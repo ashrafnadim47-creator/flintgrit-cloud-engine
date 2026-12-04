@@ -87,26 +87,28 @@ def format_clean_title(filename: str) -> str:
     return f"{clean_title} {TITLE_SUFFIX}".strip()
 
 def list_cartoon_videos_from_drive():
-    url = f"https://drive.google.com/drive/folders/{CARTOON_FOLDER_ID}"
-    print(f"[CartoonUploader] Fetching folder index from: {url}", flush=True)
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
-    try:
-        html = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', errors='ignore')
-    except Exception as e:
-        print(f"[CartoonUploader] Failed to read Drive folder HTML: {e}", flush=True)
-        return []
-
+    folder_ids = [fid.strip() for fid in CARTOON_FOLDER_ID.split(",") if fid.strip()]
     files = []
-    for item in re.finditer(r'aria-label="([^"]*\.mp4)[^"]*"', html):
-        name = item.group(1).strip()
-        snippet = html[item.start():item.start()+600]
-        m_id = re.search(r'data-id="([a-zA-Z0-9_-]+)"', snippet)
-        if m_id:
-            fid = m_id.group(1)
-            if not any(f['id'] == fid for f in files):
-                files.append({'name': name, 'id': fid})
+    for fid_dir in folder_ids:
+        url = f"https://drive.google.com/drive/folders/{fid_dir}"
+        print(f"[CartoonUploader] Fetching folder index from: {url}", flush=True)
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+        try:
+            html = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', errors='ignore')
+        except Exception as e:
+            print(f"[CartoonUploader] Failed to read Drive folder HTML ({fid_dir}): {e}", flush=True)
+            continue
 
-    print(f"[CartoonUploader] Found {len(files)} cartoon MP4 files in Daily Cartoon Shorts folder:", flush=True)
+        for item in re.finditer(r'aria-label="([^"]*\.mp4)[^"]*"', html):
+            name = item.group(1).strip()
+            snippet = html[item.start():item.start()+600]
+            m_id = re.search(r'data-id="([a-zA-Z0-9_-]+)"', snippet)
+            if m_id:
+                fid = m_id.group(1)
+                if not any(f['id'] == fid for f in files):
+                    files.append({'name': name, 'id': fid})
+
+    print(f"[CartoonUploader] Found {len(files)} MP4 files across {len(folder_ids)} folder(s):", flush=True)
     for f in files:
         print(f"   -> {f['name']} (ID: {f['id']})", flush=True)
     return files

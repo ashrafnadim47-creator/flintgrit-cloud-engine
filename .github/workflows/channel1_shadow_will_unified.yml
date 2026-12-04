@@ -30,13 +30,13 @@ jobs:
 
       - name: Run Daily Islamic Shorts Drive → YouTube Uploader
         env:
-          CARTOON_FOLDER_ID:    "1KIy9Ino9URkS8h729pEadmABjjzJ2lEg"
+          CARTOON_FOLDER_ID:    "1KIy9Ino9URkS8h729pEadmABjjzJ2lEg,1Wbq9UIBCN-zNZ_09U9QS2P0h075YfIQ2,1GfE0f0ycsOcSMTq3A1Ve9wpncolfUU_8"
           HISTORY_FILE:         "history_ch1_islamic_shorts.json"
-          CHANNEL_NAME:         "Noor-e-Deen Shorts"
+          CHANNEL_NAME:         "Shadow Will Multi-Niche Shorts"
           CHANNEL_CATEGORY:     "27"
-          TITLE_SUFFIX:         "#shorts #islamic #history"
-          CHANNEL_TAGS:         "shorts,islamic,history,quran,islamichistory,hindi,urdu"
-          CHANNEL_DESC_LINE:    "Daily authentic Islamic stories and lessons in short form."
+          TITLE_SUFFIX:         "#shorts #viral #facts"
+          CHANNEL_TAGS:         "shorts,facts,science,islamic,history,3d,hindi"
+          CHANNEL_DESC_LINE:    "Daily 3D science, Islamic history, and mystery shorts."
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN }}
