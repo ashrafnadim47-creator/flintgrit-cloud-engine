@@ -1,76 +1,49 @@
-name: Channel 2 - Vice City Pulse Daily GTA Shorts (1:00 PM IST)
+name: Channel 2 - Tech Evolution Daily Drive → YouTube + Meta
 
 on:
   workflow_dispatch:
-    inputs:
-      custom_stream_url:
-        description: 'Optional: Specific YouTube Stream/Video URL (leave blank for 100% autonomous auto-hunt)'
-        required: false
-        default: ''
-      upload_to_youtube:
-        description: 'Publish directly to YouTube'
-        required: false
-        default: 'true'
+
+permissions:
+  contents: write
 
 jobs:
-  produce_gta_short:
+  upload-tech-evolution:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
-      - name: Setup Node.js 22 (for yt-dlp JS Challenge Solver)
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-
-      - name: Install Dependencies
+      - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install pillow numpy scipy google-api-python-client google-auth-oauthlib google-auth-httplib2 yt-dlp edge-tts opencv-python-headless
+          pip install requests google-api-python-client google-auth-oauthlib google-auth
 
-      - name: Auto-Hunt, Slice & Publish GTA Short
+      - name: Run Tech Evolution Drive → YouTube + Meta Uploader
         env:
-          YT_CLIENT_ID_CH2: ${{ secrets.YT_CLIENT_ID_CH2 }}
-          YT_CLIENT_SECRET_CH2: ${{ secrets.YT_CLIENT_SECRET_CH2 }}
-          YT_REFRESH_TOKEN_CH2: ${{ secrets.YT_REFRESH_TOKEN_CH2 }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-        run: |
-          echo "=== RUNNING VICE CITY PULSE AUTONOMOUS GTA CLIPPER ==="
-          python gta_speed_stream_clipper.py
+          CARTOON_FOLDER_ID:    "1EHvhyMNLRt4jp7z5dCX2Dxhxyc_wTE0j"
+          HISTORY_FILE:         "history_ch2_tech_evolution.json"
+          CHANNEL_NAME:         "Tech Evolution"
+          CHANNEL_CATEGORY:     "28"
+          TITLE_SUFFIX:         "#shorts #tech #evolution"
+          CHANNEL_TAGS:         "shorts,tech,evolution,science,history,gadgets,facts"
+          CHANNEL_DESC_LINE:    "Daily tech evolution and invention history in 60 seconds."
+          YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_CH2 }}
+          YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_CH2 }}
+          YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_CH2 }}
+          META_PAGE_TOKEN:      ${{ secrets.META_PAGE_TOKEN }}
+          FB_PAGE_ID:           "1268457389686940"
+          IG_USER_ID:           "17841417559445496"
+        run: python daily_cartoon_shorts_uploader.py
 
-      - name: Commit and Persist GTA Clip History
+      - name: Commit and Persist History
         if: always()
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add history_channel2_clips.json || true
-          git commit -m "Auto-persist Vice City Pulse clip history [skip ci]" || echo "No history changes to commit"
-          git pull --rebase origin main || true
-          git push origin main || echo "Push skipped"
-
-      - name: Archive GTA Short Output
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: vice-city-pulse-gta-short
-          path: |
-            output_channel2/*.mp4
-            history_channel2_clips.json
-          retention-days: 7
+          git add -A
+          git diff --staged --quiet || (git commit -m "chore: update Channel 2 Tech Evolution history" && git push)
