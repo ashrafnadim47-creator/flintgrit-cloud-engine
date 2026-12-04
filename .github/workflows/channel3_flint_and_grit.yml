@@ -32,6 +32,8 @@ jobs:
           TITLE_SUFFIX:         "#shorts #health #facts"
           CHANNEL_TAGS:         "shorts,health,facts,science,lifestyle,hindi,tips"
           CHANNEL_DESC_LINE:    "Daily health myths, science facts, and practical lifestyle insights."
+          PUBLISH_HOUR_IST:     "13"
+          GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_CH3 }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_CH3 }}
           YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_CH3 }}

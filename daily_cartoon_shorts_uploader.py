@@ -28,6 +28,48 @@ CHANNEL_TAGS = [t.strip() for t in os.environ.get("CHANNEL_TAGS", "shorts,animat
 CHANNEL_CATEGORY = os.environ.get("CHANNEL_CATEGORY", "1")
 TITLE_SUFFIX = os.environ.get("TITLE_SUFFIX", "#shorts #animation")
 CHANNEL_DESC_LINE = os.environ.get("CHANNEL_DESC_LINE", "Welcome to Toon Lore Vault! Daily animated historical shorts and cartoons.")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+PUBLISH_HOUR_IST = os.environ.get("PUBLISH_HOUR_IST", "").strip()
+
+def generate_gemini_metadata(filename: str, channel_name: str):
+    """If no Drive JSON exists and GEMINI_API_KEY is set, generate viral Title/Description/Tags via Gemini."""
+    if not GEMINI_API_KEY:
+        return {}
+    try:
+        prompt = (
+            f"Generate JSON only (keys: title, description, tags array of 6 strings) for a YouTube Short.\n"
+            f"Channel: {channel_name}\nVideo filename: {filename}\n"
+            f"Title max 90 chars with #shorts. Return raw JSON only."
+        )
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        resp = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
+        txt = resp["candidates"][0]["content"]["parts"][0]["text"].strip()
+        txt = re.sub(r"^```json\s*|\s*```$", "", txt)
+        return json.loads(txt)
+    except Exception as e:
+        print(f"[CartoonUploader] Gemini metadata fallback skipped: {e}", flush=True)
+        return {}
+
+def build_publish_status():
+    """If PUBLISH_HOUR_IST is set and today's target time is still ahead, schedule unlisted/private + publishAt."""
+    if PUBLISH_HOUR_IST:
+        try:
+            ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+            now_ist = datetime.datetime.now(ist)
+            target = now_ist.replace(hour=int(PUBLISH_HOUR_IST), minute=0, second=0, microsecond=0)
+            if target > now_ist + datetime.timedelta(minutes=5):
+                pub_utc = target.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                print(f"[CartoonUploader] Scheduled upload for {target.strftime('%I:%M %p IST')} ({pub_utc})", flush=True)
+                return {"privacyStatus": "private", "publishAt": pub_utc, "selfDeclaredMadeForKids": False}
+        except Exception:
+            pass
+    return {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
 
 def load_history():
     if HISTORY_FILE.exists():
@@ -182,6 +224,8 @@ def main():
         sys.exit(1)
 
     drive_meta = fetch_drive_json_metadata(target.get("html", ""), Path(file_name).stem)
+    if not drive_meta:
+        drive_meta = generate_gemini_metadata(file_name, CHANNEL_NAME)
     title = drive_meta.get("title") or format_clean_title(file_name)
     description = drive_meta.get("description") or (
         f"{title}\n\n"
@@ -198,10 +242,7 @@ def main():
             "tags": tags,
             "categoryId": str(CHANNEL_CATEGORY),
         },
-        "status": {
-            "privacyStatus": "public",
-            "selfDeclaredMadeForKids": False,
-        },
+        "status": build_publish_status(),
     }
 
     print(f"[CartoonUploader] Uploading to {CHANNEL_NAME} as: '{title}'...")

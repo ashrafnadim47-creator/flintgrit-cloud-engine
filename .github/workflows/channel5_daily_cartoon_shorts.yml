@@ -27,6 +27,8 @@ jobs:
         env:
           # Drive API + YouTube Channel 5 (Toon Lore Vault = faraznonstop62@gmail.com)
           CARTOON_FOLDER_ID:   "1sIaO2WhNeef3g7u-_OpzOO4DJVazAQmU"
+          PUBLISH_HOUR_IST:    "13"
+          GEMINI_API_KEY:      ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID_CH5:    ${{ secrets.YT_CLIENT_ID_CH5 }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_CH5 }}
           YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_CH5 }}

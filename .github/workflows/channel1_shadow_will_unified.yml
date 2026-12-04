@@ -37,6 +37,8 @@ jobs:
           TITLE_SUFFIX:         "#shorts #science #facts"
           CHANNEL_TAGS:         "shorts,science,facts,experiment,physics,tech,hindi"
           CHANNEL_DESC_LINE:    "Daily 3D science explainers and mind-blowing facts in 60 seconds."
+          PUBLISH_HOUR_IST:     "19"
+          GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN }}
