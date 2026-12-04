@@ -128,29 +128,29 @@ function setupAllDailyTriggers() {
   // Pehle sabhi purane triggers clear karein
   removeAllTriggers();
 
-  // 0. Subah 8:00 AM IST -> Upload UNLISTED on Ch1, Ch2, Ch3, Ch5
+  // 0. Subah 6:00 AM IST -> Upload UNLISTED on Ch1, Ch2, Ch3, Ch5
   ScriptApp.newTrigger("morningUploadUnlistedAll")
     .timeBased()
-    .atHour(8)
+    .atHour(6)
     .nearMinute(0)
     .everyDays(1)
     .inTimezone("Asia/Kolkata")
     .create();
 
-  // 1. Ch2 (Tech Evolution) - Dopahar 1:00 PM IST -> Make PUBLIC
+  // 1. Ch2 (Tech Evolution) - Shaam 7:00 PM IST -> Make PUBLIC
   ScriptApp.newTrigger("triggerViceCityPulse")
     .timeBased()
-    .atHour(13)
+    .atHour(19)
     .nearMinute(0)
     .everyDays(1)
     .inTimezone("Asia/Kolkata")
     .create();
 
-    // 1b. Cartoon Shorts (Toon Lore Vault) - Dopahar 1:00 PM IST
+    // 1b. Cartoon Shorts (Toon Lore Vault) - Shaam 7:00 PM IST -> Make PUBLIC
     ScriptApp.newTrigger("triggerCartoonShorts")
       .timeBased()
-      .atHour(13)
-      .nearMinute(0)
+      .atHour(19)
+      .nearMinute(2)
       .everyDays(1)
       .inTimezone("Asia/Kolkata")
       .create();
@@ -164,16 +164,16 @@ function setupAllDailyTriggers() {
       .inTimezone("Asia/Kolkata")
       .create();
 
-    // 1d. Flint & Grit (Channel 3) - Dopahar 1:00 PM IST
+    // 1d. Flint & Grit (Channel 3) - Shaam 7:00 PM IST -> Make PUBLIC
     ScriptApp.newTrigger("triggerFlintAndGrit")
       .timeBased()
-      .atHour(13)
-      .nearMinute(0)
+      .atHour(19)
+      .nearMinute(4)
       .everyDays(1)
       .inTimezone("Asia/Kolkata")
       .create();
 
-  // 2. Shadow Will (Daily Islamic Shorts) - Shaam 7:00 PM IST (19:00)
+  // 2. Ch1 (Daily Science Shorts) - Shaam 7:00 PM IST -> Make PUBLIC
   ScriptApp.newTrigger("triggerShadowWill")
     .timeBased()
     .atHour(19)
