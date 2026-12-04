@@ -56,33 +56,37 @@ function triggerWorkflow(workflowFile, inputs) {
   }
 }
 
-// 1. Dopahar 1:00 PM IST (Vice City Pulse - GTA Shorts ~40s)
+// Morning 8:00 AM IST: Upload Unlisted on Ch1, Ch2, Ch3, Ch5
+function morningUploadUnlistedAll() {
+  triggerWorkflow("channel1_shadow_will_unified.yml", { mode: "upload_unlisted", format: "short" });
+  triggerWorkflow("channel2_vice_city_pulse.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("channel3_flint_and_grit.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("channel5_daily_cartoon_shorts.yml", { mode: "upload_unlisted" });
+}
+
+// 1. Dopahar 1:00 PM IST (Ch2 - Make Public)
 function triggerViceCityPulse() {
-  Logger.log("Triggering Vice City Pulse GTA Short...");
-  triggerWorkflow("channel2_vice_city_pulse.yml");
+  triggerWorkflow("channel2_vice_city_pulse.yml", { mode: "make_public" });
 }
 
-// 2. Shaam 7:00 PM IST (Shadow Will - Merged 3D+2D Ultra Quality Short)
+// 2. Shaam 7:00 PM IST (Ch1 - Make Public)
 function triggerShadowWill() {
-  Logger.log("Triggering Shadow Will 3D+2D Short...");
-  triggerWorkflow("channel1_shadow_will_unified.yml", { format: "short" });
+  triggerWorkflow("channel1_shadow_will_unified.yml", { mode: "make_public", format: "short" });
 }
 
-// 3. Subah 8:25 AM & 9:15 AM IST (Chronicle Vault - History Shorts)
+// 3. Subah 9:00 AM IST (Chronicle Vault - History Shorts)
 function triggerHistoryShorts() {
-  Logger.log("Triggering Daily History Shorts Pipeline...");
   triggerWorkflow("daily_history_shorts.yml");
 }
 
-// 4. Shaam 5:00 PM IST (Chronicle Vault - AI Geek Documentary)
+// 4. Dopahar 1:00 PM IST (Ch5 - Make Public)
 function triggerCartoonShorts() {
-  Logger.log("Triggering Cartoon Shorts (Toon Lore Vault)...");
-  triggerWorkflow("channel5_daily_cartoon_shorts.yml");
+  triggerWorkflow("channel5_daily_cartoon_shorts.yml", { mode: "make_public" });
 }
 
+// 5. Dopahar 1:00 PM IST (Ch3 - Make Public)
 function triggerFlintAndGrit() {
-  Logger.log("Triggering Flint & Grit (Channel 3)...");
-  triggerWorkflow("channel3_flint_and_grit.yml");
+  triggerWorkflow("channel3_flint_and_grit.yml", { mode: "make_public" });
 }
 
 function triggerStickmanVS() {
@@ -124,7 +128,16 @@ function setupAllDailyTriggers() {
   // Pehle sabhi purane triggers clear karein
   removeAllTriggers();
 
-  // 1. Vice City Pulse (GTA) - Dopahar 1:00 PM IST (13:00)
+  // 0. Subah 8:00 AM IST -> Upload UNLISTED on Ch1, Ch2, Ch3, Ch5
+  ScriptApp.newTrigger("morningUploadUnlistedAll")
+    .timeBased()
+    .atHour(8)
+    .nearMinute(0)
+    .everyDays(1)
+    .inTimezone("Asia/Kolkata")
+    .create();
+
+  // 1. Ch2 (Tech Evolution) - Dopahar 1:00 PM IST -> Make PUBLIC
   ScriptApp.newTrigger("triggerViceCityPulse")
     .timeBased()
     .atHour(13)

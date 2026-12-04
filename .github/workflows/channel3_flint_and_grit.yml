@@ -2,6 +2,11 @@ name: Channel 3 - Flint & Grit Daily Drive → YouTube + Meta
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'upload_unlisted | make_public | auto'
+        required: false
+        default: 'auto'
 
 permissions:
   contents: write
@@ -33,6 +38,7 @@ jobs:
           CHANNEL_TAGS:         "shorts,health,facts,science,lifestyle,hindi,tips"
           CHANNEL_DESC_LINE:    "Daily health myths, science facts, and practical lifestyle insights."
           PUBLISH_HOUR_IST:     "13"
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || 'auto' }}
           GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_CH3 }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_CH3 }}

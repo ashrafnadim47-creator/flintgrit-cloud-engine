@@ -29,7 +29,44 @@ CHANNEL_CATEGORY = os.environ.get("CHANNEL_CATEGORY", "1")
 TITLE_SUFFIX = os.environ.get("TITLE_SUFFIX", "#shorts #animation")
 CHANNEL_DESC_LINE = os.environ.get("CHANNEL_DESC_LINE", "Welcome to Toon Lore Vault! Daily animated historical shorts and cartoons.")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-PUBLISH_HOUR_IST = os.environ.get("PUBLISH_HOUR_IST", "").strip()
+UPLOAD_MODE = os.environ.get("UPLOAD_MODE", "auto").strip().lower()
+
+def record_history(file_id: str, file_name: str, yt_video_id: str, published: bool = True):
+    hist = load_history()
+    hist.append({
+        "drive_file_id": file_id,
+        "file_name": file_name,
+        "yt_video_id": yt_video_id,
+        "published": published,
+        "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))
+    })
+    HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
+
+def publish_pending_unlisted():
+    hist = load_history()
+    pending_pub = [h for h in hist if h.get("yt_video_id") and h.get("published") is False]
+    if not pending_pub:
+        print(f"[{CHANNEL_NAME}] No unlisted videos waiting to be made public.", flush=True)
+        return
+    yt = get_youtube_service()
+    if not yt:
+        sys.exit(1)
+    target = pending_pub[-1]
+    vid_id = target["yt_video_id"]
+    print(f"[{CHANNEL_NAME}] Publishing unlisted video {vid_id} -> PUBLIC...", flush=True)
+    yt.videos().update(
+        part="status",
+        body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+    ).execute()
+    target["published"] = True
+    HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
+    print(f"[{CHANNEL_NAME}] LIVE PUBLIC: https://youtube.com/shorts/{vid_id}", flush=True)
+
+def build_publish_status():
+    if UPLOAD_MODE == "upload_unlisted":
+        print(f"[{CHANNEL_NAME}] Uploading as UNLISTED (waiting for scheduled public trigger)...", flush=True)
+        return {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False}
+    return {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
 
 def generate_gemini_metadata(filename: str, channel_name: str):
     """If no Drive JSON exists and GEMINI_API_KEY is set, generate viral Title/Description/Tags via Gemini."""
@@ -56,21 +93,6 @@ def generate_gemini_metadata(filename: str, channel_name: str):
         print(f"[CartoonUploader] Gemini metadata fallback skipped: {e}", flush=True)
         return {}
 
-def build_publish_status():
-    """If PUBLISH_HOUR_IST is set and today's target time is still ahead, schedule unlisted/private + publishAt."""
-    if PUBLISH_HOUR_IST:
-        try:
-            ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-            now_ist = datetime.datetime.now(ist)
-            target = now_ist.replace(hour=int(PUBLISH_HOUR_IST), minute=0, second=0, microsecond=0)
-            if target > now_ist + datetime.timedelta(minutes=5):
-                pub_utc = target.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-                print(f"[CartoonUploader] Scheduled upload for {target.strftime('%I:%M %p IST')} ({pub_utc})", flush=True)
-                return {"privacyStatus": "private", "publishAt": pub_utc, "selfDeclaredMadeForKids": False}
-        except Exception:
-            pass
-    return {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
-
 def load_history():
     if HISTORY_FILE.exists():
         try:
@@ -78,16 +100,6 @@ def load_history():
         except Exception:
             return []
     return []
-
-def record_history(file_id: str, file_name: str, yt_video_id: str):
-    hist = load_history()
-    hist.append({
-        "drive_file_id": file_id,
-        "file_name": file_name,
-        "yt_video_id": yt_video_id,
-        "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))
-    })
-    HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
 
 def get_youtube_service():
     client_id = (os.environ.get("YT_CLIENT_ID_CH5")
@@ -109,8 +121,7 @@ def get_youtube_service():
         refresh_token=refresh_token,
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
-        client_secret=client_secret,
-        scopes=["https://www.googleapis.com/auth/youtube.upload"]
+        client_secret=client_secret
     )
     creds.refresh(Request())
     return build("youtube", "v3", credentials=creds)
@@ -190,6 +201,9 @@ def download_video(file_id: str, dest_path: Path):
     print(f"[CartoonUploader] Download complete: {size_mb:.2f} MB -> {dest_path}", flush=True)
 
 def main():
+    if UPLOAD_MODE == "make_public":
+        publish_pending_unlisted()
+        return
     print("======================================================================")
     print("  CHANNEL 5: DAILY CARTOON SHORTS (GOOGLE DRIVE -> TOON LORE VAULT)  ")
     print("======================================================================")
@@ -260,8 +274,8 @@ def main():
     print(f"\n[CartoonUploader] SUCCESS! Video is live on Toon Lore Vault:")
     print(f"  URL: {live_url}")
 
-    record_history(file_id, file_name, video_id)
-    print(f"[CartoonUploader] Recorded in history_cartoon_shorts.json. Finished.")
+    record_history(file_id, file_name, video_id, published=(UPLOAD_MODE != "upload_unlisted"))
+    print(f"[CartoonUploader] Recorded in {HISTORY_FILE}. Finished.")
 
 if __name__ == "__main__":
     main()

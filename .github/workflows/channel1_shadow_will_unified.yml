@@ -3,6 +3,10 @@ name: Channel 1 - Daily Science Shorts (Drive → YouTube)
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'upload_unlisted | make_public | auto'
+        required: false
+        default: 'auto'
       format:
         description: 'Format (short or long)'
         required: false
@@ -38,6 +42,7 @@ jobs:
           CHANNEL_TAGS:         "shorts,science,facts,experiment,physics,tech,hindi"
           CHANNEL_DESC_LINE:    "Daily 3D science explainers and mind-blowing facts in 60 seconds."
           PUBLISH_HOUR_IST:     "19"
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || 'auto' }}
           GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET }}
