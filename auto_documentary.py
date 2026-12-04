@@ -38,10 +38,19 @@ def upload_youtube(video_path, meta):
     rtok = os.environ.get("YT_REFRESH_TOKEN")
     creds = Credentials(token=None, refresh_token=rtok, token_uri="https://oauth2.googleapis.com/token", client_id=cid, client_secret=csec)
     yt = build("youtube", "v3", credentials=creds)
+    network_footer = (
+        "\n\n🌐 Follow Our Network:\n"
+        "• Chronicle Vault (AI & History)\n"
+        "• Noor-e-Deen Shorts (@NoorEDeenShorts)\n"
+        "• GTA Pulse India (@GTAPulseIndia)\n"
+        "• Grow Edge Meanwhile (@GrowEdgeMeanwhile)\n"
+        "• Stick Clash Arena\n"
+        "• Toon Lore Vault\n"
+    )
     body = {
         "snippet": {
             "title": meta.get("title", "AI Geek Documentary")[:99],
-            "description": meta.get("description", "Automated AI Documentary"),
+            "description": meta.get("description", "Automated AI Documentary") + network_footer,
             "tags": meta.get("tags", ["AI", "Documentary", "Tech"]),
             "categoryId": str(meta.get("categoryId", "28")),
         },
@@ -55,6 +64,12 @@ def upload_youtube(video_path, meta):
     vid_id = resp.get("id")
     url = f"https://youtube.com/watch?v={vid_id}"
     print(f"[Doc] UPLOADED: {url}")
+    if os.path.exists("thumbnail.jpg"):
+        try:
+            yt.thumbnails().set(videoId=vid_id, media_body=MediaFileUpload("thumbnail.jpg", mimetype="image/jpeg")).execute()
+            print("[Doc] Thumbnail attached successfully!")
+        except Exception as e:
+            print(f"[Doc] Thumbnail skipped: {e}")
     return url
 
 def main():
@@ -89,6 +104,9 @@ def main():
         download_b64(files["metadata.json"], "metadata.json")
         with open("metadata.json", "r", encoding="utf-8") as f:
             meta = json.load(f)
+
+    if "thumbnail.jpg" in files:
+        download_b64(files["thumbnail.jpg"], "thumbnail.jpg")
 
     with open("concat.txt", "w", encoding="utf-8") as cf:
         for p in parts:
