@@ -63,6 +63,7 @@ function morningUploadUnlistedAll() {
   triggerWorkflow("channel3_flint_and_grit.yml", { mode: "upload_unlisted" });
   triggerWorkflow("channel5_daily_cartoon_shorts.yml", { mode: "upload_unlisted" });
   triggerWorkflow("daily_documentary.yml", { mode: "upload_unlisted" });
+  triggerStickmanMode("upload_unlisted");
 }
 
 // 1. Dopahar 1:00 PM IST (Ch2 - Make Public)
@@ -90,10 +91,9 @@ function triggerFlintAndGrit() {
   triggerWorkflow("channel3_flint_and_grit.yml", { mode: "make_public" });
 }
 
-function triggerStickmanVS() {
-  Logger.log("Triggering Stickman VS (Stick Clash Arena)...");
+function triggerStickmanMode(mode) {
   const url = "https://api.github.com/repos/ashrafnadim47-creator/stickman-vs-auto/actions/workflows/daily_vs_video.yml/dispatches";
-  const payload = { ref: "main" };
+  const payload = { ref: "main", inputs: { mode: mode || "auto" } };
   const options = {
     method: "post",
     headers: {
@@ -106,10 +106,14 @@ function triggerStickmanVS() {
   };
   try {
     const res = UrlFetchApp.fetch(url, options);
-    Logger.log("Stickman Trigger Response: " + res.getResponseCode());
+    Logger.log("Stickman Trigger (" + mode + "): " + res.getResponseCode());
   } catch (err) {
     Logger.log("Stickman Trigger Error: " + err);
   }
+}
+
+function triggerStickmanVS() {
+  triggerStickmanMode("make_public");
 }
 
 function triggerDocumentary() {
