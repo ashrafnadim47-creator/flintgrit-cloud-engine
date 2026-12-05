@@ -72,26 +72,27 @@ def generate_gemini_metadata(filename: str, channel_name: str):
     """If no Drive JSON exists and GEMINI_API_KEY is set, generate viral Title/Description/Tags via Gemini."""
     if not GEMINI_API_KEY:
         return {}
-    try:
-        prompt = (
-            f"Generate JSON only (keys: title, description, tags array of 6 strings) for a YouTube Short.\n"
-            f"Channel: {channel_name}\nVideo filename: {filename}\n"
-            f"Title max 90 chars with #shorts. Return raw JSON only."
-        )
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-        req = urllib.request.Request(
-            url,
-            data=json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST"
-        )
-        resp = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
-        txt = resp["candidates"][0]["content"]["parts"][0]["text"].strip()
-        txt = re.sub(r"^```json\s*|\s*```$", "", txt)
-        return json.loads(txt)
-    except Exception as e:
-        print(f"[CartoonUploader] Gemini metadata fallback skipped: {e}", flush=True)
-        return {}
+    prompt = (
+        f"Generate JSON only (keys: title, description, tags array of 6 strings) for a YouTube Short.\n"
+        f"Channel: {channel_name}\nVideo filename: {filename}\n"
+        f"Title max 90 chars with #shorts. Return raw JSON only."
+    )
+    for model in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+            req = urllib.request.Request(
+                url,
+                data=json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            resp = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
+            txt = resp["candidates"][0]["content"]["parts"][0]["text"].strip()
+            txt = re.sub(r"^```json\s*|\s*```$", "", txt)
+            return json.loads(txt)
+        except Exception as e:
+            print(f"[CartoonUploader] Gemini ({model}) skipped: {e}", flush=True)
+    return {}
 
 def load_history():
     if HISTORY_FILE.exists():

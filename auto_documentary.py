@@ -23,11 +23,19 @@ def bridge_get(params):
     return r.json()
 
 def download_b64(file_id, out_path):
-    res = bridge_get({"action": "get_base64", "id": file_id})
-    if not res.get("success") or not res.get("base64"):
-        raise RuntimeError(f"Failed to download {file_id}: {res}")
+    res = bridge_get({"action": "get_base64", "id": file_id, "name": out_path})
+    if res.get("success") and res.get("base64"):
+        with open(out_path, "wb") as f:
+            f.write(base64.b64decode(res["base64"]))
+        return
+    # Direct Drive fallback if Apps Script Web App deployment needs version update
+    url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+    r = requests.get(url, timeout=120)
+    r.raise_for_status()
+    if len(r.content) < 500 or b"<!DOCTYPE html>" in r.content[:200]:
+        raise RuntimeError(f"Failed to download {file_id} ({out_path}): {res}")
     with open(out_path, "wb") as f:
-        f.write(base64.b64decode(res["base64"]))
+        f.write(r.content)
 
 def upload_marker(name, text_content):
     b64 = base64.b64encode(text_content.encode("utf-8")).decode("ascii")
