@@ -34,7 +34,7 @@ jobs:
 
       - name: Run Daily Science Shorts Drive → YouTube Uploader
         env:
-          CARTOON_FOLDER_ID:    "1Wbq9UIBCN-zNZ_09U9QS2P0h075YfIQ2"
+          CARTOON_FOLDER_ID:    "1Wbq9UIBCN-zNZ_09U9QS2P0h075YfIQ2,1GfE0f0ycsOcSMTq3A1Ve9wpncolfUU_8"
           HISTORY_FILE:         "history_ch1_science_shorts.json"
           CHANNEL_NAME:         "Daily Science Shorts"
           CHANNEL_CATEGORY:     "28"
