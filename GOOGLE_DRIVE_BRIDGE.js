@@ -60,6 +60,7 @@ function triggerWorkflow(workflowFile, inputs) {
 function morningUploadUnlistedAll() {
   triggerWorkflow("channel1_shadow_will_unified.yml", { mode: "upload_unlisted", format: "short" });
   triggerWorkflow("channel2_vice_city_pulse.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("channel3_flint_and_grit.yml", { mode: "upload_unlisted" });
   triggerWorkflow("channel5_daily_cartoon_shorts.yml", { mode: "upload_unlisted" });
   triggerWorkflow("daily_documentary.yml", { mode: "upload_unlisted" });
   triggerStickmanMode("upload_unlisted");
@@ -87,7 +88,7 @@ function triggerCartoonShorts() {
 
 // 5. Dopahar 1:00 PM IST (Ch3 - Make Public)
 function triggerFlintAndGrit() {
-  triggerWorkflow("channel3_flint_and_grit.yml", { mode: "auto" });
+  triggerWorkflow("channel3_flint_and_grit.yml", { mode: "make_public" });
 }
 
 function triggerStickmanMode(mode) {
