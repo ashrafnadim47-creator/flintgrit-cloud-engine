@@ -30,7 +30,7 @@ jobs:
 
       - name: Run Tech Evolution Drive → YouTube + Meta Uploader
         env:
-          CARTOON_FOLDER_ID:    "1GfE0f0ycsOcSMTq3A1Ve9wpncolfUU_8"
+          CARTOON_FOLDER_ID:    "1EHvhyMNLRt4jp7z5dCX2Dxhxyc_wTE0j"
           HISTORY_FILE:         "history_ch2_tech_evolution.json"
           CHANNEL_NAME:         "Tech Evolution"
           CHANNEL_CATEGORY:     "28"
