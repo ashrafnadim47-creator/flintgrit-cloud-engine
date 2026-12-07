@@ -87,6 +87,7 @@ def list_public_history_folders() -> list:
                 folders.append({"id": fid, "name": name, "files": sub_items, "direct": True})
             except Exception:
                 pass
+    folders.sort(key=lambda x: x.get("name", ""), reverse=True)
     return folders
 
 
@@ -271,7 +272,9 @@ def main():
         if name.startswith("[UPLOADED]") or name.startswith("_OLD_"):
             continue
         files = f.get("files", [])
-        mp4_file = next((x for x in files if x.get("name") == "final_short.mp4" or x.get("name", "").endswith(".mp4")), None)
+        if any("uploaded.txt" in x.get("name", "").lower() for x in files):
+            continue
+        mp4_file = next((x for x in files if ".mp4" in x.get("name", "").lower()), None)
         if mp4_file:
             target_folder = f
             print(f"[HistoryShorts] Found ready target folder: {name} (ID: {f.get('id')})", flush=True)
@@ -288,7 +291,7 @@ def main():
 
     # 1. Download final_short.mp4
     video_path = BUILD_DIR / "final_short.mp4"
-    mp4_entry = next((x for x in files_list if x.get("name") == "final_short.mp4" or x.get("name", "").endswith(".mp4")), None)
+    mp4_entry = next((x for x in files_list if ".mp4" in x.get("name", "").lower()), None)
     ok_vid = download_drive_file_direct(mp4_entry["id"], video_path) if (is_direct and mp4_entry) else download_base64_file(folder_id, "final_short.mp4", video_path)
     if not ok_vid:
         print(f"[HistoryShorts] Failed to download video from {folder_name}. Exiting.", flush=True)
@@ -297,7 +300,7 @@ def main():
     # 2. Download youtube_meta.json or metadata.json
     meta = {}
     meta_path = BUILD_DIR / "youtube_meta.json"
-    meta_entry = next((x for x in files_list if x.get("name") in ("youtube_meta.json", "metadata.json")), None)
+    meta_entry = next((x for x in files_list if "youtube_meta.json" in x.get("name", "").lower() or "metadata.json" in x.get("name", "").lower()), None)
     if is_direct and meta_entry:
         if download_drive_file_direct(meta_entry["id"], meta_path):
             try:
