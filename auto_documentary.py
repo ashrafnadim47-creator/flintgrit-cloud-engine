@@ -48,19 +48,10 @@ def upload_youtube(video_path, meta):
     rtok = os.environ.get("YT_REFRESH_TOKEN")
     creds = Credentials(token=None, refresh_token=rtok, token_uri="https://oauth2.googleapis.com/token", client_id=cid, client_secret=csec)
     yt = build("youtube", "v3", credentials=creds)
-    network_footer = (
-        "\n\n🌐 Follow Our Network:\n"
-        "• Chronicle Vault (AI & History)\n"
-        "• Noor-e-Deen Shorts (@NoorEDeenShorts)\n"
-        "• GTA Pulse India (@GTAPulseIndia)\n"
-        "• Grow Edge Meanwhile (@GrowEdgeMeanwhile)\n"
-        "• Stick Clash Arena\n"
-        "• Toon Lore Vault\n"
-    )
     body = {
         "snippet": {
             "title": meta.get("title", "AI Geek Documentary")[:99],
-            "description": meta.get("description", "Automated AI Documentary") + network_footer,
+            "description": meta.get("description", "Automated AI Documentary"),
             "tags": meta.get("tags", ["AI", "Documentary", "Tech"]),
             "categoryId": str(meta.get("categoryId", "28")),
         },
