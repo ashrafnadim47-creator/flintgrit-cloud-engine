@@ -12,6 +12,8 @@ import sys
 import json
 import base64
 import requests
+import re
+import urllib.request
 from pathlib import Path
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -19,7 +21,73 @@ from googleapiclient.http import MediaFileUpload
 
 BRIDGE_URL = os.environ.get("DRIVE_BRIDGE_URL", "")
 BRIDGE_SECRET = os.environ.get("DRIVE_BRIDGE_SECRET", "")
+HISTORY_FOLDER_ID = os.environ.get("HISTORY_FOLDER_ID", "1eOtvG_1ZyAHBi3Td8g0sgZHGKzTBoQ01")
+HISTORY_JSON = Path("history_shorts_uploaded.json")
 BUILD_DIR = Path("history_build")
+
+
+def load_uploaded_history() -> list:
+    if HISTORY_JSON.exists():
+        try:
+            return json.loads(HISTORY_JSON.read_text(encoding="utf-8"))
+        except Exception:
+            return []
+    return []
+
+
+def save_uploaded_history(folder_id: str, folder_name: str, yt_url: str):
+    hist = load_uploaded_history()
+    hist.append({"folder_id": folder_id, "folder_name": folder_name, "yt_url": yt_url})
+    HISTORY_JSON.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
+
+
+def scrape_drive_folder_items(folder_id: str) -> list:
+    url = f"https://drive.google.com/drive/folders/{folder_id}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="ignore")
+    items = []
+    seen = set()
+    for m in re.finditer(r'aria-label="([^"]+)"', html):
+        name = m.group(1).strip()
+        snippet = html[m.start():m.start() + 700]
+        m_id = re.search(r'data-id="([a-zA-Z0-9_-]{15,})"', snippet)
+        if m_id:
+            fid = m_id.group(1)
+            if fid not in seen:
+                seen.add(fid)
+                items.append({"id": fid, "name": name})
+    return items
+
+
+def download_drive_file_direct(file_id: str, dest_path: Path) -> bool:
+    try:
+        url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(req, timeout=120) as resp, open(dest_path, "wb") as out:
+            out.write(resp.read())
+        return dest_path.exists() and dest_path.stat().st_size > 1024
+    except Exception as e:
+        print(f"[HistoryShorts] Direct download failed ({file_id}): {e}", flush=True)
+        return False
+
+
+def list_public_history_folders() -> list:
+    uploaded_ids = {h.get("folder_id") for h in load_uploaded_history()}
+    top_items = scrape_drive_folder_items(HISTORY_FOLDER_ID)
+    folders = []
+    for item in top_items:
+        name = item["name"]
+        fid = item["id"]
+        if fid in uploaded_ids or name.startswith("[UPLOADED]") or name.startswith("_OLD_"):
+            continue
+        if re.match(r"20\d{2}-\d{2}-\d{2}", name):
+            try:
+                sub_items = scrape_drive_folder_items(fid)
+                folders.append({"id": fid, "name": name, "files": sub_items, "direct": True})
+            except Exception:
+                pass
+    return folders
 
 
 def bridge_params(extra=None):
@@ -192,20 +260,19 @@ def main():
 
     folders = list_history_folders()
     print(f"[HistoryShorts] Retrieved {len(folders)} folders from Drive Bridge.", flush=True)
+    if not folders:
+        print(f"[HistoryShorts] Drive Bridge returned 0 folders; scanning public Drive {HISTORY_FOLDER_ID}...", flush=True)
+        folders = list_public_history_folders()
+        print(f"[HistoryShorts] Retrieved {len(folders)} folders via direct Drive scan.", flush=True)
 
     target_folder = None
     for f in folders:
         name = f.get("name", "")
-        # Filter out already uploaded or old folders
         if name.startswith("[UPLOADED]") or name.startswith("_OLD_"):
             continue
-
         files = f.get("files", [])
-        # Check if folder has both final_short.mp4 and youtube_meta.json
-        has_mp4 = any(x.get("name") == "final_short.mp4" for x in files)
-        has_meta = any(x.get("name") in ("youtube_meta.json", "metadata.json") for x in files)
-
-        if has_mp4:
+        mp4_file = next((x for x in files if x.get("name") == "final_short.mp4" or x.get("name", "").endswith(".mp4")), None)
+        if mp4_file:
             target_folder = f
             print(f"[HistoryShorts] Found ready target folder: {name} (ID: {f.get('id')})", flush=True)
             break
@@ -216,22 +283,28 @@ def main():
 
     folder_id = target_folder["id"]
     folder_name = target_folder["name"]
+    is_direct = bool(target_folder.get("direct"))
+    files_list = target_folder.get("files", [])
 
     # 1. Download final_short.mp4
     video_path = BUILD_DIR / "final_short.mp4"
-    if not download_base64_file(folder_id, "final_short.mp4", video_path):
-        print(f"[HistoryShorts] Failed to download final_short.mp4 from {folder_name}. Exiting.", flush=True)
+    mp4_entry = next((x for x in files_list if x.get("name") == "final_short.mp4" or x.get("name", "").endswith(".mp4")), None)
+    ok_vid = download_drive_file_direct(mp4_entry["id"], video_path) if (is_direct and mp4_entry) else download_base64_file(folder_id, "final_short.mp4", video_path)
+    if not ok_vid:
+        print(f"[HistoryShorts] Failed to download video from {folder_name}. Exiting.", flush=True)
         return
 
     # 2. Download youtube_meta.json or metadata.json
     meta = {}
     meta_path = BUILD_DIR / "youtube_meta.json"
-    if download_base64_file(folder_id, "youtube_meta.json", meta_path):
-        try:
-            meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    elif download_base64_file(folder_id, "metadata.json", meta_path):
+    meta_entry = next((x for x in files_list if x.get("name") in ("youtube_meta.json", "metadata.json")), None)
+    if is_direct and meta_entry:
+        if download_drive_file_direct(meta_entry["id"], meta_path):
+            try:
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+    elif download_base64_file(folder_id, "youtube_meta.json", meta_path) or download_base64_file(folder_id, "metadata.json", meta_path):
         try:
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
         except Exception:
@@ -242,8 +315,9 @@ def main():
     # 3. Upload to YouTube
     yt_url = upload_short_to_youtube(video_path, meta, topic_title)
 
-    # 4. Optional Meta Cross-Post
+    # 4. Optional Meta Cross-Post + Save history
     if yt_url:
+        save_uploaded_history(folder_id, folder_name, yt_url)
         cross_post_meta_reels(video_path, meta, topic_title)
 
         # 5. Rename Drive folder with [UPLOADED] prefix
