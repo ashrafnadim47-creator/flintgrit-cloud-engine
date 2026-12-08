@@ -1,0 +1,66 @@
+name: Channel 8 - ZEN IQ Daily (Drive → YouTube Unlisted/Public)
+
+on:
+  schedule:
+    # 06:07 AM IST (00:37 UTC) -> Upload Unlisted
+    - cron: "37 0 * * *"
+    # 06:00 PM IST (12:30 UTC) -> Make Public
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'upload_unlisted | make_public | auto'
+        required: false
+        default: 'auto'
+
+permissions:
+  contents: write
+
+jobs:
+  upload-zen-iq:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install requests google-api-python-client google-auth-oauthlib google-auth
+
+      - name: Run ZEN IQ Drive → YouTube Uploader
+        env:
+          CARTOON_FOLDER_ID:    "1C5eX3rwhsiJuZ1jm1wsfkhRr13BW42Cv"
+          HISTORY_FILE:         "history_ch8_zen_iq.json"
+          CHANNEL_NAME:         "ZEN IQ"
+          CHANNEL_CATEGORY:     "27"
+          TITLE_SUFFIX:         "#shorts #wisdom #zen"
+          CHANNEL_TAGS:         "shorts,zen iq,wisdom,story,mythology,philosophy,hindi"
+          CHANNEL_DESC_LINE:    "Daily 60-second wisdom, mythology, and life-changing stories!"
+          PUBLISH_HOUR_IST:     "18"
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || (github.event.schedule == '37 0 * * *' && 'upload_unlisted') || (github.event.schedule == '30 12 * * *' && 'make_public') || 'auto' }}
+          GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_ZENIQ }}
+          YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_ZENIQ }}
+          YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_ZENIQ }}
+        run: python daily_cartoon_shorts_uploader.py
+
+      - name: Commit and Persist History
+        if: always()
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update Channel 8 ZEN IQ history [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main || true
+              git push origin main && break
+              sleep $(( (RANDOM % 4) + 2 ))
+            done
+          fi
