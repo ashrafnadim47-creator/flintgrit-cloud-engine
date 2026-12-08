@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""
+CHANNEL 6: KAAL VAULT HINDI (HORROR STUDIO)
+- Scans Drive folder 1-eKgikPxHdet-HEEGGowH3cNCYKrjgwZ (both dated sub-folders and root MP4s)
+- Merges Part 1 + Part 2 via FFmpeg into one seamless 10-11 min full horror video
+- Uploads custom 16:9 thumbnail + SEO metadata (Title, Description, Tags)
+- Supports upload_unlisted (06:07 AM IST) & make_public (08:00 PM IST)
+"""
+import os, sys, json, re, subprocess, datetime, urllib.request
+from pathlib import Path
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+FOLDER_ID = os.environ.get("CARTOON_FOLDER_ID", "1-eKgikPxHdet-HEEGGowH3cNCYKrjgwZ")
+HISTORY_FILE = Path(os.environ.get("HISTORY_FILE", "history_ch6_kaal_vault_horror.json"))
+UPLOAD_MODE = os.environ.get("UPLOAD_MODE", "auto").strip().lower()
+BUILD_DIR = Path("horror_build")
+
+
+def load_history():
+    if HISTORY_FILE.exists():
+        try:
+            return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            return []
+    return []
+
+
+def save_history(hist):
+    HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
+
+
+def get_youtube_service():
+    cid = os.environ.get("YT_CLIENT_ID_CH5")
+    csec = os.environ.get("YT_CLIENT_SECRET_CH5")
+    rtok = os.environ.get("YT_REFRESH_TOKEN_CH5")
+    if not (cid and csec and rtok):
+        print("[HorrorUploader] Missing YouTube OAuth secrets.", flush=True)
+        return None
+    creds = Credentials(token=None, refresh_token=rtok, token_uri="https://oauth2.googleapis.com/token", client_id=cid, client_secret=csec)
+    return build("youtube", "v3", credentials=creds)
+
+
+def publish_pending_unlisted():
+    hist = load_history()
+    pending = [h for h in hist if h.get("yt_video_id") and h.get("published") is False]
+    if not pending:
+        print("[HorrorUploader] No unlisted horror video waiting to publish.", flush=True)
+        return
+    yt = get_youtube_service()
+    if not yt:
+        sys.exit(1)
+    target = pending[-1]
+    vid_id = target["yt_video_id"]
+    yt.videos().update(part="status", body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).execute()
+    target["published"] = True
+    save_history(hist)
+    print(f"[HorrorUploader] LIVE PUBLIC: https://youtube.com/watch?v={vid_id}", flush=True)
+
+
+def scrape_items(fid: str):
+    url = f"https://drive.google.com/drive/folders/{fid}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="ignore")
+    items, seen = [], set()
+    for m in re.finditer(r'aria-label="([^"]+)"', html):
+        name = m.group(1).strip()
+        snippet = html[m.start():m.start() + 700]
+        m_id = re.search(r'data-id="([a-zA-Z0-9_-]{15,})"', snippet)
+        if m_id and m_id.group(1) not in seen:
+            seen.add(m_id.group(1))
+            items.append({"id": m_id.group(1), "name": name})
+    return items
+
+
+def download_file(file_id: str, dest: Path):
+    url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(req, timeout=180) as r, open(dest, "wb") as f:
+        while True:
+            chunk = r.read(1024 * 1024)
+            if not chunk:
+                break
+            f.write(chunk)
+
+
+def main():
+    if UPLOAD_MODE == "make_public":
+        publish_pending_unlisted()
+        return
+
+    hist = load_history()
+    done_ids = {h.get("drive_file_id") for h in hist}
+    top_items = scrape_items(FOLDER_ID)
+
+    # 1) Check dated sub-folders first (contains Part 1 + Part 2 + Thumbnail + SEO)
+    chosen_unit = None
+    for item in reversed(top_items):
+        if item["id"] in done_ids:
+            continue
+        if ".mp4" not in item["name"].lower() and "." not in item["name"]:
+            try:
+                sub = scrape_items(item["id"])
+                mp4s = [x for x in sub if ".mp4" in x["name"].lower()]
+                if mp4s:
+                    chosen_unit = {"id": item["id"], "name": item["name"], "mp4s": sorted(mp4s, key=lambda x: x["name"]), "sub": sub}
+                    break
+            except Exception:
+                pass
+
+    # 2) Fallback: single MP4 in root folder
+    if not chosen_unit:
+        root_mp4s = [x for x in top_items if ".mp4" in x["name"].lower() and x["id"] not in done_ids]
+        if root_mp4s:
+            x = root_mp4s[0]
+            chosen_unit = {"id": x["id"], "name": x["name"], "mp4s": [x], "sub": top_items}
+
+    if not chosen_unit:
+        print("[HorrorUploader] No new horror videos/folders pending.", flush=True)
+        return
+
+    BUILD_DIR.mkdir(parents=True, exist_ok=True)
+    local_mp4s = []
+    for idx, m in enumerate(chosen_unit["mp4s"], 1):
+        p = BUILD_DIR / f"part_{idx}.mp4"
+        print(f"[HorrorUploader] Downloading {m['name']}...", flush=True)
+        download_file(m["id"], p)
+        local_mp4s.append(p)
+
+    final_video = BUILD_DIR / "final_horror.mp4"
+    if len(local_mp4s) > 1:
+        concat_txt = BUILD_DIR / "concat.txt"
+        concat_txt.write_text("\n".join(f"file '{p.resolve()}'" for p in local_mp4s), encoding="utf-8")
+        print(f"[HorrorUploader] Merging {len(local_mp4s)} parts via FFmpeg...", flush=True)
+        res = subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(final_video)])
+        if res.returncode != 0:
+            subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c:v", "libx264", "-c:a", "aac", str(final_video)], check=True)
+    else:
+        final_video = local_mp4s[0]
+
+    # Metadata & Thumbnail
+    meta = {}
+    json_item = next((x for x in chosen_unit["sub"] if ".json" in x["name"].lower()), None)
+    if json_item:
+        jp = BUILD_DIR / "meta.json"
+        download_file(json_item["id"], jp)
+        try:
+            meta = json.loads(jp.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+
+    title = meta.get("title") or chosen_unit["name"].replace("_", " ").replace("-", " ").replace(".mp4", "").strip() + " | Hindi Horror Story"
+    desc = meta.get("description") or f"{title}\n\nWelcome to Kaal Vault Hindi! Subscribe for daily horror stories."
+    tags = meta.get("tags") or ["hindi horror stories", "bhoot ki kahani", "kaal vault", "horror", "scary story"]
+
+    yt = get_youtube_service()
+    if not yt:
+        sys.exit(1)
+
+    privacy = "unlisted" if UPLOAD_MODE == "upload_unlisted" else "public"
+    body = {
+        "snippet": {"title": title[:99], "description": desc, "tags": tags[:25], "categoryId": "24"},
+        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
+    }
+    print(f"[HorrorUploader] Uploading '{title}' ({privacy})...", flush=True)
+    media = MediaFileUpload(str(final_video), mimetype="video/mp4", resumable=True)
+    req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
+    resp = None
+    while resp is None:
+        status, resp = req.next_chunk()
+        if status:
+            print(f"[HorrorUploader] Upload progress: {int(status.progress() * 100)}%", flush=True)
+    vid_id = resp.get("id")
+
+    thumb_item = next((x for x in chosen_unit["sub"] if any(ext in x["name"].lower() for ext in (".jpg", ".jpeg", ".png"))), None)
+    if thumb_item and vid_id:
+        tp = BUILD_DIR / "thumb.jpg"
+        download_file(thumb_item["id"], tp)
+        try:
+            yt.thumbnails().set(videoId=vid_id, media_body=MediaFileUpload(str(tp))).execute()
+            print("[HorrorUploader] Custom 16:9 thumbnail uploaded!", flush=True)
+        except Exception as e:
+            print(f"[HorrorUploader] Thumbnail warning: {e}", flush=True)
+
+    hist.append({"drive_file_id": chosen_unit["id"], "file_name": chosen_unit["name"], "yt_video_id": vid_id, "published": (UPLOAD_MODE != "upload_unlisted"), "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))})
+    save_history(hist)
+    print(f"[HorrorUploader] SUCCESS: https://youtube.com/watch?v={vid_id}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
