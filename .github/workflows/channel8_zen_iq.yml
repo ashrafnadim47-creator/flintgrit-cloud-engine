@@ -4,8 +4,8 @@ on:
   schedule:
     # 06:07 AM IST (00:37 UTC) -> Upload Unlisted
     - cron: "37 0 * * *"
-    # 06:00 PM IST (12:30 UTC) -> Make Public
-    - cron: "30 12 * * *"
+    # 01:00 PM IST (07:30 UTC) -> Make Public (Hindi Shorts)
+    - cron: "30 7 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -42,8 +42,8 @@ jobs:
           TITLE_SUFFIX:         "#shorts #wisdom #zen"
           CHANNEL_TAGS:         "shorts,zen iq,wisdom,story,mythology,philosophy,hindi"
           CHANNEL_DESC_LINE:    "Daily 60-second wisdom, mythology, and life-changing stories!"
-          PUBLISH_HOUR_IST:     "18"
-          UPLOAD_MODE:          ${{ github.event.inputs.mode || (github.event.schedule == '37 0 * * *' && 'upload_unlisted') || (github.event.schedule == '30 12 * * *' && 'make_public') || 'auto' }}
+          PUBLISH_HOUR_IST:     "13"
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || (github.event.schedule == '37 0 * * *' && 'upload_unlisted') || (github.event.schedule == '30 7 * * *' && 'make_public') || 'auto' }}
           GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_ZENIQ }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_ZENIQ }}

@@ -2,10 +2,10 @@ name: Channel 7 - Ricks Clip 3D Cartoon (Drive → YouTube Unlisted/Public)
 
 on:
   schedule:
-    # 06:07 AM IST (00:37 UTC) -> Upload Unlisted
-    - cron: "37 0 * * *"
-    # 01:00 PM IST (07:30 UTC) -> Make Public
-    - cron: "30 7 * * *"
+    # 05:30 AM IST (00:00 UTC) -> Upload Unlisted
+    - cron: "0 0 * * *"
+    # 07:00 AM IST (01:30 UTC) -> Make Public (English Shorts)
+    - cron: "30 1 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -42,8 +42,8 @@ jobs:
           TITLE_SUFFIX:         "#shorts #animation #3d"
           CHANNEL_TAGS:         "shorts,3d animation,cartoon,story,facts,viral"
           CHANNEL_DESC_LINE:    "Daily 3D animated short stories!"
-          PUBLISH_HOUR_IST:     "13"
-          UPLOAD_MODE:          ${{ github.event.inputs.mode || (github.event.schedule == '37 0 * * *' && 'upload_unlisted') || (github.event.schedule == '30 7 * * *' && 'make_public') || 'auto' }}
+          PUBLISH_HOUR_IST:     "7"
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || (github.event.schedule == '0 0 * * *' && 'upload_unlisted') || (github.event.schedule == '30 1 * * *' && 'make_public') || 'auto' }}
           GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_CARTOON3D }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_CARTOON3D }}
