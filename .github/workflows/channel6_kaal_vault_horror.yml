@@ -1,6 +1,11 @@
 name: Channel 6 - Kaal Vault Horror (Drive → YouTube Unlisted/Public)
 
 on:
+  schedule:
+    # 06:07 AM IST (00:37 UTC) -> Upload Unlisted
+    - cron: "37 0 * * *"
+    # 08:00 PM IST (14:30 UTC) -> Make Public
+    - cron: "30 14 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -38,7 +43,7 @@ jobs:
           CHANNEL_TAGS:         "horror,hindi horror stories,bhoot ki kahani,kaal vault,darawani kahaniyan,scary"
           CHANNEL_DESC_LINE:    "Welcome to Kaal Vault Hindi — Bharat ki sabse khaufnak aur an-suni horror kahaniyan!"
           PUBLISH_HOUR_IST:     "20"
-          UPLOAD_MODE:          ${{ github.event.inputs.mode || 'auto' }}
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || (github.event.schedule == '37 0 * * *' && 'upload_unlisted') || (github.event.schedule == '30 14 * * *' && 'make_public') || 'auto' }}
           GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_HORROR }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_HORROR }}
