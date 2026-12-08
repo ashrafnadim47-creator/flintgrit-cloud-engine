@@ -1,0 +1,61 @@
+name: Channel 6 - Kaal Vault Horror (Drive → YouTube Unlisted/Public)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'upload_unlisted | make_public | auto'
+        required: false
+        default: 'auto'
+
+permissions:
+  contents: write
+
+jobs:
+  upload-kaal-vault-horror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install requests google-api-python-client google-auth-oauthlib google-auth
+
+      - name: Run Kaal Vault Horror Drive → YouTube Uploader
+        env:
+          CARTOON_FOLDER_ID:    "1-eKgikPxHdet-HEEGGowH3cNCYKrjgwZ"
+          HISTORY_FILE:         "history_ch6_kaal_vault_horror.json"
+          CHANNEL_NAME:         "Kaal Vault Hindi"
+          CHANNEL_CATEGORY:     "24"
+          TITLE_SUFFIX:         "#horror #kahani #scary"
+          CHANNEL_TAGS:         "horror,hindi horror stories,bhoot ki kahani,kaal vault,darawani kahaniyan,scary"
+          CHANNEL_DESC_LINE:    "Welcome to Kaal Vault Hindi — Bharat ki sabse khaufnak aur an-suni horror kahaniyan!"
+          PUBLISH_HOUR_IST:     "20"
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || 'auto' }}
+          GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_HORROR }}
+          YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_HORROR }}
+          YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_HORROR }}
+        run: python daily_cartoon_shorts_uploader.py
+
+      - name: Commit and Persist History
+        if: always()
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update Kaal Vault Horror upload history [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main || true
+              git push origin main && break
+              sleep $(( (RANDOM % 4) + 2 ))
+            done
+          fi
