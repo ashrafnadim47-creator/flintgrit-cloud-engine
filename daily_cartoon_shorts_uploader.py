@@ -141,7 +141,7 @@ def format_clean_title(filename: str) -> str:
     return f"{clean_title} {TITLE_SUFFIX}".strip()
 
 def fetch_drive_json_metadata(folder_html: str, stem: str):
-    """If a matching <stem>.json, metadata.json, or youtube_meta.json exists in the folder, download & parse it."""
+    """Checks matching .json OR Google Doc in the Drive folder for Title, Description, Tags."""
     candidates = [f"{stem}.json", "youtube_meta.json", "metadata.json"]
     for cand in candidates:
         for item in re.finditer(r'aria-label="([^"]*\.json)[^"]*"', folder_html):
@@ -156,6 +156,30 @@ def fetch_drive_json_metadata(folder_html: str, stem: str):
                         return json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8'))
                     except Exception:
                         pass
+
+    # Fallback: Check for matching Google Doc (e.g. "<stem> - Title & Description")
+    stem_clean = stem.lower().replace("_", " ").replace("-", " ").strip()
+    for item in re.finditer(r'aria-label="([^"]+)"', folder_html):
+        name = item.group(1).strip()
+        if "google docs" in name.lower() or "title" in name.lower() or stem_clean[:12] in name.lower().replace("_", " ").replace("-", " "):
+            if ".mp4" in name.lower() or ".png" in name.lower() or ".jpg" in name.lower():
+                continue
+            snippet = folder_html[item.start():item.start()+700]
+            m_id = re.search(r'data-id="([a-zA-Z0-9_-]{15,})"', snippet)
+            if m_id:
+                try:
+                    doc_url = f"https://docs.google.com/document/d/{m_id.group(1)}/export?format=txt"
+                    txt = urllib.request.urlopen(urllib.request.Request(doc_url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read().decode('utf-8', errors='ignore')
+                    lines = [l.strip() for l in txt.splitlines() if l.strip()]
+                    if lines:
+                        title_line = next((re.sub(r'^title\s*:\s*', '', l, flags=re.I) for l in lines if l.lower().startswith("title:")), lines[0])
+                        tags_line = next((re.sub(r'^tags\s*:\s*', '', l, flags=re.I) for l in lines if l.lower().startswith("tags:")), "")
+                        desc_text = "\n".join(lines[:15])
+                        tags_list = [t.strip().lstrip("#") for t in tags_line.split(",") if t.strip()] if tags_line else None
+                        print(f"[CartoonUploader] Loaded Title & Description from Google Doc: {name}", flush=True)
+                        return {"title": title_line[:95], "description": desc_text, "tags": tags_list}
+                except Exception:
+                    pass
     return {}
 
 def list_cartoon_videos_from_drive():
