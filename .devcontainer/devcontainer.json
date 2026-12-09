@@ -15,5 +15,5 @@
     }
   },
   "postCreateCommand": "wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && sudo apt-get update -qq && sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb && rm -f google-chrome-stable_current_amd64.deb",
-  "postStartCommand": "DISPLAY=:1 google-chrome --no-sandbox https://flow.google.com >/dev/null 2>&1 &"
+  "postStartCommand": "DISPLAY=:1 google-chrome --no-sandbox --remote-debugging-port=9222 https://flow.google.com >/dev/null 2>&1 &"
 }
