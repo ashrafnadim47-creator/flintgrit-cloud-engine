@@ -1,0 +1,18 @@
+{
+  "name": "Faraz Cloud Flow Desktop",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {
+      "webPort": 6080,
+      "vncPort": 5901
+    }
+  },
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": {
+      "label": "Desktop (noVNC)",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && sudo apt-get update -qq && sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb && rm -f google-chrome-stable_current_amd64.deb"
+}
