@@ -1,0 +1,25 @@
+name: Daily Wake Codespace for Google Flow
+
+on:
+  schedule:
+    # 05:00 AM IST (23:30 UTC)
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start Codespace via GitHub API
+        env:
+          GH_PAT: ${{ secrets.CODESPACE_PAT }}
+        run: |
+          if [ -z "$GH_PAT" ]; then
+            echo "Add CODESPACE_PAT secret (with codespace scope) in repo secrets to auto-wake."
+            exit 0
+          fi
+          CS_NAME=$(curl -s -H "Authorization: token $GH_PAT" "https://api.github.com/user/codespaces" | python3 -c "import sys,json; cs=json.load(sys.stdin).get('codespaces',[]); print(cs[0]['name'] if cs else '')")
+          if [ -n "$CS_NAME" ]; then
+            curl -s -X POST -H "Authorization: token $GH_PAT" "https://api.github.com/user/codespaces/$CS_NAME/start"
+            echo "Woke up Codespace: $CS_NAME"
+          fi
