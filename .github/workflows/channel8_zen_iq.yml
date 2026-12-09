@@ -48,7 +48,7 @@ jobs:
           YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_ZENIQ }}
           YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_ZENIQ }}
           YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_ZENIQ }}
-        run: python daily_cartoon_shorts_uploader.py
+        run: python kaal_vault_horror_uploader.py
 
       - name: Commit and Persist History
         if: always()
