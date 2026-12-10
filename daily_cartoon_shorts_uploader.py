@@ -302,5 +302,17 @@ def main():
     record_history(file_id, file_name, video_id, published=(UPLOAD_MODE != "upload_unlisted"))
     print(f"[CartoonUploader] Recorded in {HISTORY_FILE}. Finished.")
 
+    meta_token = os.environ.get("META_PAGE_TOKEN", "").strip()
+    fb_page_id = os.environ.get("FB_PAGE_ID", "").strip()
+    if meta_token and fb_page_id:
+        try:
+            import requests
+            fb_url = f"https://graph-video.facebook.com/v19.0/{fb_page_id}/videos"
+            with open(local_path, "rb") as vf:
+                r = requests.post(fb_url, data={"access_token": meta_token, "title": title[:100], "description": description[:2000]}, files={"source": vf}, timeout=120)
+            print(f"[Meta] Facebook upload response ({r.status_code}): {r.text[:300]}", flush=True)
+        except Exception as me:
+            print(f"[Meta] Facebook upload warning: {me}", flush=True)
+
 if __name__ == "__main__":
     main()
