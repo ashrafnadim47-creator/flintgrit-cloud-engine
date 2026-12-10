@@ -92,7 +92,12 @@ def main():
         return
 
     hist = load_history()
-    done_ids = {h.get("drive_file_id") for h in hist}
+    done_ids = set()
+    for h in hist:
+        if h.get("drive_file_id"):
+            done_ids.add(h["drive_file_id"])
+        for fid in h.get("drive_file_ids", []):
+            done_ids.add(fid)
     top_items = scrape_items(FOLDER_ID)
 
     # 1) Check dated sub-folders first (contains Part 1 + Part 2 + Thumbnail + SEO)
@@ -110,12 +115,18 @@ def main():
             except Exception:
                 pass
 
-    # 2) Fallback: single MP4 in root folder
+    # 2) Fallback: group MP4s in root folder by base story name (never upload a single part alone)
     if not chosen_unit:
         root_mp4s = [x for x in top_items if ".mp4" in x["name"].lower() and x["id"] not in done_ids]
         if root_mp4s:
-            x = root_mp4s[0]
-            chosen_unit = {"id": x["id"], "name": x["name"], "mp4s": [x], "sub": top_items}
+            def _base_key(fname: str) -> str:
+                s = re.sub(r'\.mp4$', '', fname, flags=re.IGNORECASE)
+                s = re.sub(r'[-_\s]*part\s*\d+[a-z]?', '', s, flags=re.IGNORECASE)
+                s = re.sub(r'\s*\(\d+p\)', '', s, flags=re.IGNORECASE)
+                return s.strip().lower() or fname.lower()
+            first_key = _base_key(root_mp4s[0]["name"])
+            grouped = sorted([x for x in root_mp4s if _base_key(x["name"]) == first_key], key=lambda x: x["name"])
+            chosen_unit = {"id": grouped[0]["id"], "name": grouped[0]["name"], "mp4s": grouped, "sub": top_items}
 
     if not chosen_unit:
         print("[HorrorUploader] No new horror videos/folders pending.", flush=True)
@@ -184,7 +195,7 @@ def main():
         except Exception as e:
             print(f"[HorrorUploader] Thumbnail warning: {e}", flush=True)
 
-    hist.append({"drive_file_id": chosen_unit["id"], "file_name": chosen_unit["name"], "yt_video_id": vid_id, "published": (UPLOAD_MODE != "upload_unlisted"), "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))})
+    hist.append({"drive_file_id": chosen_unit["id"], "drive_file_ids": [m["id"] for m in chosen_unit["mp4s"]], "file_name": chosen_unit["name"], "yt_video_id": vid_id, "published": (UPLOAD_MODE != "upload_unlisted"), "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))})
     save_history(hist)
     print(f"[HorrorUploader] SUCCESS: https://youtube.com/watch?v={vid_id}", flush=True)
 
