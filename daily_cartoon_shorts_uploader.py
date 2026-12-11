@@ -304,6 +304,7 @@ def main():
 
     meta_token = os.environ.get("META_PAGE_TOKEN", "").strip()
     fb_page_id = os.environ.get("FB_PAGE_ID", "").strip()
+    ig_user_id = os.environ.get("IG_USER_ID", "").strip()
     if meta_token and fb_page_id:
         try:
             import requests
@@ -313,6 +314,27 @@ def main():
             print(f"[Meta] Facebook upload response ({r.status_code}): {r.text[:300]}", flush=True)
         except Exception as me:
             print(f"[Meta] Facebook upload warning: {me}", flush=True)
+    if meta_token and ig_user_id:
+        try:
+            import time, requests
+            drive_video_url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+            c_res = requests.post(
+                f"https://graph.facebook.com/v19.0/{ig_user_id}/media",
+                data={"media_type": "REELS", "video_url": drive_video_url, "caption": f"{title}\n\n{description[:1500]}", "access_token": meta_token},
+                timeout=60,
+            )
+            print(f"[Meta] Instagram container ({c_res.status_code}): {c_res.text[:250]}", flush=True)
+            cid = c_res.json().get("id")
+            if cid:
+                for _ in range(12):
+                    time.sleep(5)
+                    st = requests.get(f"https://graph.facebook.com/v19.0/{cid}", params={"fields": "status_code", "access_token": meta_token}, timeout=20).json()
+                    if st.get("status_code") == "FINISHED":
+                        pub = requests.post(f"https://graph.facebook.com/v19.0/{ig_user_id}/media_publish", data={"creation_id": cid, "access_token": meta_token}, timeout=30)
+                        print(f"[Meta] Instagram publish ({pub.status_code}): {pub.text[:250]}", flush=True)
+                        break
+        except Exception as ie:
+            print(f"[Meta] Instagram upload warning: {ie}", flush=True)
 
 if __name__ == "__main__":
     main()
