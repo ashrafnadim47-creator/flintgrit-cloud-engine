@@ -273,13 +273,14 @@ def main():
     drive_meta = fetch_drive_json_metadata(target.get("html", ""), Path(file_name).stem)
     if not drive_meta:
         drive_meta = generate_gemini_metadata(file_name, CHANNEL_NAME)
-    title = drive_meta.get("title") or format_clean_title(file_name)
-    description = drive_meta.get("description") or (
+    title = re.sub(r'[<>]', '', str(drive_meta.get("title") or format_clean_title(file_name))).strip()[:98]
+    raw_desc = drive_meta.get("description") or (
         f"{title}\n\n"
         f"{CHANNEL_DESC_LINE}\n\n"
         "Subscribe for daily uploads!\n\n"
         + " ".join(f"#{t}" for t in CHANNEL_TAGS[:6])
     )
+    description = re.sub(r'[<>]', '', str(raw_desc)).strip()[:4500]
     tags = drive_meta.get("tags") or CHANNEL_TAGS
 
     body = {
