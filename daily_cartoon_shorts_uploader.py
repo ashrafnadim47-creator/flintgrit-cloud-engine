@@ -212,15 +212,23 @@ def list_cartoon_videos_from_drive():
 def download_video(file_id: str, dest_path: Path):
     print(f"[CartoonUploader] Downloading {dest_path.name} from Google Drive...", flush=True)
     url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-    
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        with open(dest_path, "wb") as f_out:
-            while True:
-                chunk = resp.read(1024 * 1024)
-                if not chunk:
-                    break
-                f_out.write(chunk)
+    import time
+    for attempt in range(1, 4):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                with open(dest_path, "wb") as f_out:
+                    while True:
+                        chunk = resp.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        f_out.write(chunk)
+            break
+        except Exception as e:
+            print(f"[CartoonUploader] Download attempt {attempt} failed: {e}", flush=True)
+            if attempt == 3:
+                raise
+            time.sleep(5)
 
     size_mb = dest_path.stat().st_size / (1024 * 1024)
     print(f"[CartoonUploader] Download complete: {size_mb:.2f} MB -> {dest_path}", flush=True)
