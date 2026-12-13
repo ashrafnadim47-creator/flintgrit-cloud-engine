@@ -243,14 +243,19 @@ def main():
 
     history = load_history()
     uploaded_file_ids = {h.get("drive_file_id") for h in history}
+    def _norm_ep(name: str) -> str:
+        s = re.sub(r'\.mp4.*$', '', str(name), flags=re.IGNORECASE)
+        s = re.sub(r'[-_\s]+v\d+$', '', s, flags=re.IGNORECASE)
+        return s.strip().lower()
     uploaded_names = {h.get("file_name") for h in history}
+    uploaded_eps = {_norm_ep(h.get("file_name", "")) for h in history if h.get("file_name")}
 
     files = list_cartoon_videos_from_drive()
     if not files:
         print("[CartoonUploader] Error: No cartoon video files found in folder.")
         sys.exit(1)
 
-    pending = [f for f in files if f["id"] not in uploaded_file_ids and f["name"] not in uploaded_names]
+    pending = [f for f in files if f["id"] not in uploaded_file_ids and f["name"] not in uploaded_names and _norm_ep(f["name"]) not in uploaded_eps]
     if not pending:
         print("[CartoonUploader] All cartoon videos have already been uploaded! Everything up-to-date.")
         sys.exit(0)
