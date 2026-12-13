@@ -77,7 +77,7 @@ def generate_gemini_metadata(filename: str, channel_name: str):
         f"Channel: {channel_name}\nVideo filename: {filename}\n"
         f"Title max 90 chars with #shorts. Return raw JSON only."
     )
-    for model in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
+    for model in ["gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-1.5-flash"]:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
             req = urllib.request.Request(
