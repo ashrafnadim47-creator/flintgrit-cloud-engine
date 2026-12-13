@@ -162,9 +162,19 @@ def main():
         except Exception:
             pass
 
-    title = meta.get("title") or chosen_unit["name"].replace("_", " ").replace("-", " ").replace(".mp4", "").strip() + " | Hindi Horror Story"
-    desc = meta.get("description") or f"{title}\n\nWelcome to Kaal Vault Hindi! Subscribe for daily horror stories."
-    tags = meta.get("tags") or ["hindi horror stories", "bhoot ki kahani", "kaal vault", "horror", "scary story"]
+    def _clean_title(raw_name: str) -> str:
+        s = re.sub(r'\.mp4.*$', '', str(raw_name), flags=re.IGNORECASE)
+        s = re.sub(r'\b(Shared folder|Video Shared|Shorts 9x16|9x16)\b', '', s, flags=re.IGNORECASE)
+        s = re.sub(r'^\d{4}[-_\s]+\d{2}[-_\s]+\d{2}[-_\s]*', '', s)
+        s = re.sub(r'^\d{1,3}[-_\s]+', '', s)
+        s = s.replace("_", " ").replace("-", " ")
+        return re.sub(r'\s+', ' ', s).strip()
+
+    suffix = os.environ.get("CHANNEL_TITLE_SUFFIX", "").strip()
+    base_title = _clean_title(chosen_unit["name"])
+    title = meta.get("title") or (f"{base_title} {suffix}".strip() if suffix else base_title)
+    desc = meta.get("description") or f"{title}\n\nSubscribe for daily stories!"
+    tags = meta.get("tags") or ["hindi stories", "shorts", "storytelling"]
 
     yt = get_youtube_service()
     if not yt:
