@@ -54,13 +54,23 @@ def publish_pending_unlisted():
     target = pending_pub[-1]
     vid_id = target["yt_video_id"]
     print(f"[{CHANNEL_NAME}] Publishing unlisted video {vid_id} -> PUBLIC...", flush=True)
-    yt.videos().update(
-        part="status",
-        body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
-    ).execute()
-    target["published"] = True
-    HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
-    print(f"[{CHANNEL_NAME}] LIVE PUBLIC: https://youtube.com/shorts/{vid_id}", flush=True)
+    last_err = None
+    for attempt in range(1, 4):
+        try:
+            yt.videos().update(
+                part="status",
+                body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+            ).execute()
+            target["published"] = True
+            HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
+            print(f"[{CHANNEL_NAME}] LIVE PUBLIC: https://youtube.com/shorts/{vid_id}", flush=True)
+            return
+        except Exception as e:
+            last_err = e
+            print(f"[{CHANNEL_NAME}] Publish retry {attempt}/3 failed: {e}", flush=True)
+            time.sleep(3 * attempt)
+    print(f"[{CHANNEL_NAME}] ERROR publishing {vid_id} after 3 attempts: {last_err}", flush=True)
+    sys.exit(1)
 
 def build_publish_status():
     if UPLOAD_MODE == "upload_unlisted":
@@ -72,9 +82,17 @@ def generate_gemini_metadata(filename: str, channel_name: str):
     """If no Drive JSON exists and GEMINI_API_KEY is set, generate viral Title/Description/Tags via Gemini."""
     if not GEMINI_API_KEY:
         return {}
+    tags_env = os.environ.get("CHANNEL_TAGS", "").lower()
+    is_hindi = ("hindi" in tags_env) or ("hindi" in filename.lower()) or ("hindi" in channel_name.lower())
+    lang_rule = (
+        "STRICT LANGUAGE RULE: Write title, description, and tags in natural Hindi/Hinglish."
+        if is_hindi
+        else "STRICT LANGUAGE RULE: Write title, description, and tags in ENGLISH ONLY. NEVER use Hindi or Devanagari."
+    )
     prompt = (
         f"Generate JSON only (keys: title, description, tags array of 6 strings) for a YouTube Short.\n"
         f"Channel: {channel_name}\nVideo filename: {filename}\n"
+        f"{lang_rule}\n"
         f"Title max 90 chars with #shorts. Return raw JSON only."
     )
     for model in ["gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-1.5-flash"]:
