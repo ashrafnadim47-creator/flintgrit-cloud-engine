@@ -5,3 +5,6 @@ file '/home/runner/work/flintgrit-cloud-engine/flintgrit-cloud-engine/horror_bui
 file '/home/runner/work/flintgrit-cloud-engine/flintgrit-cloud-engine/horror_build/part_5.mp4'
 file '/home/runner/work/flintgrit-cloud-engine/flintgrit-cloud-engine/horror_build/part_6.mp4'
 file '/home/runner/work/flintgrit-cloud-engine/flintgrit-cloud-engine/horror_build/part_7.mp4'
+file '/home/runner/work/flintgrit-cloud-engine/flintgrit-cloud-engine/horror_build/part_8.mp4'
+file '/home/runner/work/flintgrit-cloud-engine/flintgrit-cloud-engine/horror_build/part_9.mp4'
+file '/home/runner/work/flintgrit-cloud-engine/flintgrit-cloud-engine/horror_build/part_10.mp4'
