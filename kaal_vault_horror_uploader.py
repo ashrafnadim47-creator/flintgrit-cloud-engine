@@ -53,7 +53,7 @@ def publish_pending_unlisted():
         sys.exit(1)
     target = pending[-1]
     vid_id = target["yt_video_id"]
-    yt.videos().update(part="status", body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).execute()
+    yt.videos().update(part="status", body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}).execute()
     target["published"] = True
     save_history(hist)
     print(f"[HorrorUploader] LIVE PUBLIC: https://youtube.com/watch?v={vid_id}", flush=True)
@@ -194,7 +194,7 @@ def main():
     privacy = "unlisted" if UPLOAD_MODE == "upload_unlisted" else "public"
     body = {
         "snippet": {"title": title[:99], "description": desc, "tags": tags[:25], "categoryId": "24"},
-        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
+        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
     }
     print(f"[HorrorUploader] Uploading '{title}' ({privacy})...", flush=True)
     media = MediaFileUpload(str(final_video), mimetype="video/mp4", resumable=True)

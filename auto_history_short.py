@@ -219,6 +219,7 @@ def upload_short_to_youtube(video_path: Path, meta: dict, topic_title: str) -> s
         "status": {
             "privacyStatus": privacy_status,
             "selfDeclaredMadeForKids": False,
+            "containsSyntheticMedia": True,
         },
     }
     media = MediaFileUpload(str(video_path), mimetype="video/mp4", resumable=True)

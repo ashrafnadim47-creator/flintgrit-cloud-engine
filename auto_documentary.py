@@ -58,6 +58,7 @@ def upload_youtube(video_path, meta):
         "status": {
             "privacyStatus": "unlisted" if UPLOAD_MODE == "upload_unlisted" else meta.get("privacyStatus", "public"),
             "selfDeclaredMadeForKids": False,
+            "containsSyntheticMedia": True,
         },
     }
     media = MediaFileUpload(video_path, chunksize=-1, resumable=True)
@@ -87,7 +88,7 @@ def publish_unlisted_doc():
         return
     creds = Credentials(token=None, refresh_token=os.environ.get("YT_REFRESH_TOKEN"), token_uri="https://oauth2.googleapis.com/token", client_id=os.environ.get("YT_CLIENT_ID"), client_secret=os.environ.get("YT_CLIENT_SECRET"))
     yt = build("youtube", "v3", credentials=creds)
-    yt.videos().update(part="status", body={"id": st["video_id"], "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).execute()
+    yt.videos().update(part="status", body={"id": st["video_id"], "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}).execute()
     st["published"] = True
     with open(DOC_STATE_FILE, "w", encoding="utf-8") as sf:
         json.dump(st, sf)

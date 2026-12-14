@@ -59,7 +59,7 @@ def publish_pending_unlisted():
         try:
             yt.videos().update(
                 part="status",
-                body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+                body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}
             ).execute()
             target["published"] = True
             HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
@@ -75,8 +75,8 @@ def publish_pending_unlisted():
 def build_publish_status():
     if UPLOAD_MODE == "upload_unlisted":
         print(f"[{CHANNEL_NAME}] Uploading as UNLISTED (waiting for scheduled public trigger)...", flush=True)
-        return {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False}
-    return {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
+        return {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
+    return {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
 
 def generate_gemini_metadata(filename: str, channel_name: str):
     """If no Drive JSON exists and GEMINI_API_KEY is set, generate viral Title/Description/Tags via Gemini."""
