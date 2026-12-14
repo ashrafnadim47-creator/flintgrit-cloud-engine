@@ -1,11 +1,6 @@
 name: Channel 7 - Ricks Clip 3D Cartoon (Drive → YouTube Unlisted/Public)
 
 on:
-  schedule:
-    # 05:30 AM IST (00:00 UTC) -> Upload Unlisted
-    - cron: "0 0 * * *"
-    # 07:00 AM IST (01:30 UTC) -> Make Public (English Shorts)
-    - cron: "30 1 * * *"
   workflow_dispatch:
     inputs:
       mode:

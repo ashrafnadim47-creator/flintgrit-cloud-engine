@@ -1,9 +1,6 @@
 name: Daily History Shorts Apps Script & YouTube Pipeline
 
 on:
-  schedule:
-    # Roz 8:30 PM IST (15:00 UTC)
-    - cron: "0 15 * * *"
   workflow_dispatch:
 
 permissions:

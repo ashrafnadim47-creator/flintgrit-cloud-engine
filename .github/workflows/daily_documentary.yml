@@ -1,9 +1,6 @@
 ﻿name: Daily AI Geek Documentary
 
 on:
-  schedule:
-    # Har 2 din mein 7:00 PM IST (13:30 UTC)
-    - cron: "30 13 */2 * *"
   workflow_dispatch:
     inputs:
       mode:

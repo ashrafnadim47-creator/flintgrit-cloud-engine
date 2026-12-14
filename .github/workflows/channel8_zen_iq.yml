@@ -1,11 +1,6 @@
 name: Channel 8 - ZEN IQ Daily (Drive → YouTube Unlisted/Public)
 
 on:
-  schedule:
-    # 06:07 AM IST (00:37 UTC) -> Upload Unlisted
-    - cron: "37 0 * * *"
-    # 01:00 PM IST (07:30 UTC) -> Make Public (Hindi Shorts)
-    - cron: "30 7 * * *"
   workflow_dispatch:
     inputs:
       mode:
