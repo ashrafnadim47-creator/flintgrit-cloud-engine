@@ -174,7 +174,18 @@ def main():
     base_title = _clean_title(chosen_unit["name"])
     title = meta.get("title") or (f"{base_title} {suffix}".strip() if suffix else base_title)
     desc = meta.get("description") or f"{title}\n\nSubscribe for daily stories!"
-    tags = meta.get("tags") or ["hindi stories", "shorts", "storytelling"]
+    raw_tags = meta.get("tags") or ["hindi stories", "shorts", "storytelling"]
+    clean_tags = []
+    total_len = 0
+    for t in raw_tags:
+        ct = re.sub(r'[<>]', '', str(t)).strip()
+        if not ct or len(ct) > 60:
+            continue
+        if total_len + len(ct) + 1 > 450:
+            break
+        clean_tags.append(ct)
+        total_len += len(ct) + 1
+    tags = clean_tags or ["hindi stories", "horror", "storytelling"]
 
     yt = get_youtube_service()
     if not yt:
