@@ -207,7 +207,11 @@ def upload_short_to_youtube(video_path: Path, meta: dict, topic_title: str) -> s
         or f"Historical Animated Short: {topic_title}.\n\nSubscribe for daily animated history stories.\n\n#shorts #history #animation"
     )
     tags = meta.get("tags") or ["history", "shorts", "animation", "documentary"]
-    privacy_status = meta.get("privacyStatus", "public")
+    upload_mode = os.environ.get("UPLOAD_MODE", "auto").strip().lower()
+    if upload_mode == "upload_unlisted":
+        privacy_status = "unlisted"
+    else:
+        privacy_status = meta.get("privacyStatus", "public")
 
     body = {
         "snippet": {
