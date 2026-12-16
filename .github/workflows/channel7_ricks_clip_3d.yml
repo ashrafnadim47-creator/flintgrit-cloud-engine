@@ -30,7 +30,7 @@ jobs:
 
       - name: Run Ricks Clip 3D Drive → YouTube Uploader
         env:
-          CARTOON_FOLDER_ID:    "121YBTn_1ddFIqHVwVBg5GUlnmML3KL6i"
+          CARTOON_FOLDER_ID:    "1M7A6mZ6Thxi7UjDZf-X5IN1X--pTRvq-"
           HISTORY_FILE:         "history_ch7_ricks_clip_3d.json"
           CHANNEL_NAME:         "Ricks Clip 3D Cartoon"
           CHANNEL_CATEGORY:     "1"
