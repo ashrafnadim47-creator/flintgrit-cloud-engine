@@ -159,8 +159,8 @@ def format_clean_title(filename: str) -> str:
     return f"{clean_title} {TITLE_SUFFIX}".strip()
 
 def fetch_drive_json_metadata(folder_html: str, stem: str):
-    """Checks matching .json OR Google Doc in the Drive folder for Title, Description, Tags."""
-    candidates = [f"{stem}.json", "youtube_meta.json", "metadata.json"]
+    """If a matching <stem>.json exists in the folder, download & parse it (avoids shared metadata.json)."""
+    candidates = [f"{stem}.json"]
     for cand in candidates:
         for item in re.finditer(r'aria-label="([^"]*\.json)[^"]*"', folder_html):
             name = item.group(1).strip()
@@ -297,6 +297,9 @@ def main():
     if not drive_meta:
         drive_meta = generate_gemini_metadata(file_name, CHANNEL_NAME)
     title = re.sub(r'[<>]', '', str(drive_meta.get("title") or format_clean_title(file_name))).strip()[:98]
+    used_titles = {str(item.get("title", "")).strip().lower() for item in history if isinstance(item, dict)}
+    if title.lower() in used_titles:
+        title = re.sub(r'[<>]', '', format_clean_title(file_name)).strip()[:98]
     raw_desc = drive_meta.get("description") or (
         f"{title}\n\n"
         f"{CHANNEL_DESC_LINE}\n\n"
