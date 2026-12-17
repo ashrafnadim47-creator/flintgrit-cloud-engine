@@ -201,9 +201,18 @@ def upload_short_to_youtube(video_path: Path, meta: dict, topic_title: str) -> s
     if not youtube:
         return ""
 
-    title = meta.get("title") or f"{topic_title} #shorts #history"
+    raw_title = (meta.get("title") or "").strip()
+    raw_desc = (meta.get("description") or "").strip()
+    if raw_desc and ("Video Assets" in raw_desc or "\nTitle\n" in raw_desc):
+        m_t = re.search(r'(?:^|\n)Title\s*\n+([^\n]+)', raw_desc)
+        if m_t and (not raw_title or raw_title.lower().startswith("youtube short:")):
+            raw_title = m_t.group(1).strip()
+        m_d = re.search(r'(?:^|\n)Description\s*\n+([\s\S]+)$', raw_desc)
+        if m_d:
+            raw_desc = m_d.group(1).strip()
+    title = raw_title or f"{topic_title} #shorts #history"
     description = (
-        meta.get("description")
+        raw_desc
         or f"Historical Animated Short: {topic_title}.\n\nSubscribe for daily animated history stories.\n\n#shorts #history #animation"
     )
     tags = meta.get("tags") or ["history", "shorts", "animation", "documentary"]
