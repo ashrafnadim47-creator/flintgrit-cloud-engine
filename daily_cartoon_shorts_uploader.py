@@ -160,7 +160,7 @@ def format_clean_title(filename: str) -> str:
 
 def fetch_drive_json_metadata(folder_html: str, stem: str):
     """If a matching <stem>.json exists in the folder, download & parse it (avoids shared metadata.json)."""
-    candidates = [f"{stem}.json"]
+    candidates = [f"{stem}.json", f"{stem}-metadata.json", f"{stem}_meta.json", f"{stem}_metadata.json"]
     for cand in candidates:
         for item in re.finditer(r'aria-label="([^"]*\.json)[^"]*"', folder_html):
             name = item.group(1).strip()
