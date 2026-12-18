@@ -53,10 +53,16 @@ def publish_pending_unlisted():
         sys.exit(1)
     target = pending[-1]
     vid_id = target["yt_video_id"]
-    yt.videos().update(part="status", body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}).execute()
+    try:
+        yt.videos().update(part="status", body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}).execute()
+        print(f"[HorrorUploader] LIVE PUBLIC: https://youtube.com/watch?v={vid_id}", flush=True)
+    except Exception as e:
+        if "404" in str(e) or "videoNotFound" in str(e):
+            print(f"[HorrorUploader] Video {vid_id} was deleted on YouTube (404). Marking published=True to skip.", flush=True)
+        else:
+            raise
     target["published"] = True
     save_history(hist)
-    print(f"[HorrorUploader] LIVE PUBLIC: https://youtube.com/watch?v={vid_id}", flush=True)
 
 
 def scrape_items(fid: str):
