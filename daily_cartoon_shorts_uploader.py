@@ -159,45 +159,59 @@ def format_clean_title(filename: str) -> str:
     return f"{clean_title} {TITLE_SUFFIX}".strip()
 
 def fetch_drive_json_metadata(folder_html: str, stem: str):
-    """If a matching <stem>.json exists in the folder, download & parse it (avoids shared metadata.json)."""
-    candidates = [f"{stem}.json", f"{stem}-metadata.json", f"{stem}_meta.json", f"{stem}_metadata.json"]
-    for cand in candidates:
-        for item in re.finditer(r'aria-label="([^"]*\.json)[^"]*"', folder_html):
-            name = item.group(1).strip()
-            if name.lower() == cand.lower():
-                snippet = folder_html[item.start():item.start()+600]
-                m_id = re.search(r'data-id="([a-zA-Z0-9_-]+)"', snippet)
-                if m_id:
-                    try:
-                        url = f"https://drive.usercontent.google.com/download?id={m_id.group(1)}&export=download&confirm=t"
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        return json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8'))
-                    except Exception:
-                        pass
-
-    # Fallback: Check for matching Google Doc (e.g. "<stem> - Title & Description")
-    stem_clean = stem.lower().replace("_", " ").replace("-", " ").strip()
-    for item in re.finditer(r'aria-label="([^"]+)"', folder_html):
-        name = item.group(1).strip()
-        if "google docs" in name.lower() or "title" in name.lower() or stem_clean[:12] in name.lower().replace("_", " ").replace("-", " "):
-            if ".mp4" in name.lower() or ".png" in name.lower() or ".jpg" in name.lower():
-                continue
-            snippet = folder_html[item.start():item.start()+700]
-            m_id = re.search(r'data-id="([a-zA-Z0-9_-]{15,})"', snippet)
+    """Only match metadata JSON or Google Doc belonging to THIS exact video stem (never reuse another video's doc)."""
+    clean_stem = re.sub(r'\.mp4.*$', '', str(stem), flags=re.IGNORECASE).strip()
+    stem_low = clean_stem.lower()
+    candidates = {f"{stem_low}.json", f"{stem_low}-metadata.json", f"{stem_low}_meta.json", f"{stem_low}_metadata.json"}
+    for item in re.finditer(r'aria-label="([^"]*\.json)[^"]*"', folder_html):
+        raw_name = item.group(1).strip()
+        norm_name = re.sub(r'\s+(Shared folder|Video Shared).*$', '', raw_name, flags=re.IGNORECASE).strip().lower()
+        if norm_name in candidates:
+            snippet = folder_html[item.start():item.start()+600]
+            m_id = re.search(r'data-id="([a-zA-Z0-9_-]+)"', snippet)
             if m_id:
                 try:
-                    doc_url = f"https://docs.google.com/document/d/{m_id.group(1)}/export?format=txt"
-                    txt = urllib.request.urlopen(urllib.request.Request(doc_url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read().decode('utf-8', errors='ignore')
-                    lines = [l.strip() for l in txt.splitlines() if l.strip()]
-                    if lines:
-                        title_line = next((re.sub(r'^title\s*:\s*', '', l, flags=re.I) for l in lines if l.lower().startswith("title:")), lines[0])
-                        tags_line = next((re.sub(r'^tags\s*:\s*', '', l, flags=re.I) for l in lines if l.lower().startswith("tags:")), "")
-                        desc_text = "\n".join(lines[:15])
-                        tags_list = [t.strip().lstrip("#") for t in tags_line.split(",") if t.strip()] if tags_line else None
-                        print(f"[CartoonUploader] Loaded Title & Description from Google Doc: {name}", flush=True)
-                        return {"title": title_line[:95], "description": desc_text, "tags": tags_list}
+                    url = f"https://drive.usercontent.google.com/download?id={m_id.group(1)}&export=download&confirm=t"
+                    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+                    return json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8'))
                 except Exception:
                     pass
+
+    # Strict Fallback: Check ONLY for a Google Doc whose name matches THIS video's own stem words
+    stem_words = [w for w in re.split(r'[-_\s]+', stem_low) if len(w) >= 3 and w not in ("hindi", "english", "shorts", "short", "video", "9x16", "16x9", "the", "and", "for")]
+    stem_clean = re.sub(r'[-_]+', ' ', stem_low).strip()
+    for item in re.finditer(r'aria-label="([^"]+)"', folder_html):
+        name = item.group(1).strip()
+        name_low = name.lower()
+        if any(ext in name_low for ext in (".mp4", ".png", ".jpg", ".jpeg", ".json", ".zip")):
+            continue
+        name_clean = re.sub(r'[-_]+', ' ', name_low)
+        match_prefix = len(stem_clean) >= 8 and stem_clean[:12] in name_clean
+        match_words = len(stem_words) >= 2 and sum(1 for w in stem_words if w in name_clean) >= 2
+        if not (match_prefix or match_words):
+            continue
+        snippet = folder_html[item.start():item.start()+700]
+        m_id = re.search(r'data-id="([a-zA-Z0-9_-]{15,})"', snippet)
+        if m_id:
+            try:
+                doc_url = f"https://docs.google.com/document/d/{m_id.group(1)}/export?format=txt"
+                txt = urllib.request.urlopen(urllib.request.Request(doc_url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read().decode('utf-8', errors='ignore')
+                lines = [l.strip() for l in txt.splitlines() if l.strip()]
+                if lines:
+                    m_t = re.search(r'(?:^|\n)Title\s*[:\n]\s*([^\n]+)', txt, flags=re.I)
+                    title_line = m_t.group(1).strip() if m_t else lines[0]
+                    tags_line = next((re.sub(r'^tags\s*:\s*', '', l, flags=re.I) for l in lines if l.lower().startswith("tags:")), "")
+                    m_d = re.search(r'(?:^|\n)Description\s*[:\n]\s*([\s\S]+)$', txt, flags=re.I)
+                    if m_d:
+                        desc_text = m_d.group(1).strip()
+                    else:
+                        clean_lines = [l for l in lines if not l.lower().startswith(("video assets", "* video file", "* video link", "https://drive.google.com"))]
+                        desc_text = "\n".join(clean_lines[:15])
+                    tags_list = [t.strip().lstrip("#") for t in tags_line.split(",") if t.strip()] if tags_line else None
+                    print(f"[CartoonUploader] Loaded MATCHING Title & Description from Google Doc: {name}", flush=True)
+                    return {"title": title_line[:95], "description": desc_text, "tags": tags_list}
+            except Exception:
+                pass
     return {}
 
 def list_cartoon_videos_from_drive():
@@ -293,14 +307,15 @@ def main():
         print("[CartoonUploader] YouTube service unavailable. Aborting upload.")
         sys.exit(1)
 
-    drive_meta = fetch_drive_json_metadata(target.get("html", ""), Path(file_name).stem)
+    drive_meta = fetch_drive_json_metadata(target.get("html", ""), re.sub(r'\.mp4.*$', '', file_name, flags=re.IGNORECASE).strip())
     if not drive_meta:
         drive_meta = generate_gemini_metadata(file_name, CHANNEL_NAME)
     title = re.sub(r'[<>]', '', str(drive_meta.get("title") or format_clean_title(file_name))).strip()[:98]
     used_titles = {str(item.get("title", "")).strip().lower() for item in history if isinstance(item, dict)}
-    if title.lower() in used_titles:
+    duplicate_meta = title.lower() in used_titles
+    if duplicate_meta:
         title = re.sub(r'[<>]', '', format_clean_title(file_name)).strip()[:98]
-    raw_desc = drive_meta.get("description") or (
+    raw_desc = (None if duplicate_meta else drive_meta.get("description")) or (
         f"{title}\n\n"
         f"{CHANNEL_DESC_LINE}\n\n"
         "Subscribe for daily uploads!\n\n"
