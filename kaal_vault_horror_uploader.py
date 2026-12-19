@@ -159,13 +159,11 @@ def main():
 
     # Metadata & Thumbnail
     meta = {}
-    vid_stem = Path(chosen_unit["mp4s"][0]["name"]).stem.lower()
+    vid_stem = re.sub(r'\.mp4.*$', '', chosen_unit["mp4s"][0]["name"], flags=re.IGNORECASE).strip().lower()
     json_item = next(
-        (x for x in chosen_unit["sub"] if x["name"].lower() in (f"{vid_stem}_meta.json", f"{vid_stem}.json", f"{vid_stem}-metadata.json")),
+        (x for x in chosen_unit["sub"] if re.sub(r'\s+(Shared folder|Video Shared).*$', '', x["name"], flags=re.IGNORECASE).strip().lower() in (f"{vid_stem}_meta.json", f"{vid_stem}.json", f"{vid_stem}-metadata.json", f"{vid_stem}_metadata.json")),
         None,
     )
-    if not json_item and len(chosen_unit["mp4s"]) == 1 and chosen_unit.get("id") != FOLDER_ID:
-        json_item = next((x for x in chosen_unit["sub"] if ".json" in x["name"].lower()), None)
     if json_item:
         jp = BUILD_DIR / "meta.json"
         download_file(json_item["id"], jp)
