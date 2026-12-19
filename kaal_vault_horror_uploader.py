@@ -164,7 +164,7 @@ def main():
         (x for x in chosen_unit["sub"] if x["name"].lower() in (f"{vid_stem}_meta.json", f"{vid_stem}.json", f"{vid_stem}-metadata.json")),
         None,
     )
-    if not json_item and len(chosen_unit["mp4s"]) == 1 and chosen_unit.get("id") != CARTOON_FOLDER_ID:
+    if not json_item and len(chosen_unit["mp4s"]) == 1 and chosen_unit.get("id") != FOLDER_ID:
         json_item = next((x for x in chosen_unit["sub"] if ".json" in x["name"].lower()), None)
     if json_item:
         jp = BUILD_DIR / "meta.json"
