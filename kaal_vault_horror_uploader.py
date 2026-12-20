@@ -157,20 +157,56 @@ def main():
     else:
         final_video = local_mp4s[0]
 
-    # Metadata & Thumbnail
+    # Metadata & Thumbnail (strict exact match first, then longest-prefix match to prevent cross-video mixups)
+    def _strip_drive_label(raw_name: str) -> str:
+        return re.sub(
+            r'\s+(Shared folder|Video Shared|Unknown Shared|Image Shared|Text Shared|Audio Shared|PDF Shared|Google Docs Shared|Shared)\s*$',
+            '',
+            str(raw_name),
+            flags=re.IGNORECASE,
+        ).strip().lower()
+
+    def _meta_prefix(clean_fname: str) -> str:
+        s = re.sub(r'\.(json|txt)$', '', clean_fname, flags=re.IGNORECASE)
+        s = re.sub(r'[-_](meta|metadata)$', '', s, flags=re.IGNORECASE)
+        return s.strip(' _-')
+
+    def _thumb_prefix(clean_fname: str) -> str:
+        s = re.sub(r'\.(jpg|jpeg|png|webp)$', '', clean_fname, flags=re.IGNORECASE)
+        s = re.sub(r'[-_](thumbnail|thumb)(?:[-_]\d+x\d+)?$', '', s, flags=re.IGNORECASE)
+        return s.strip(' _-')
+
     meta = {}
-    vid_stem = re.sub(r'\.mp4.*$', '', chosen_unit["mp4s"][0]["name"], flags=re.IGNORECASE).strip().lower()
-    json_item = next(
-        (x for x in chosen_unit["sub"] if re.sub(r'\s+(Shared folder|Video Shared).*$', '', x["name"], flags=re.IGNORECASE).strip().lower() in (f"{vid_stem}_meta.json", f"{vid_stem}.json", f"{vid_stem}-metadata.json", f"{vid_stem}_metadata.json")),
-        None,
-    )
+    vid_stem = _strip_drive_label(chosen_unit["mp4s"][0]["name"])
+    vid_stem = re.sub(r'\.mp4.*$', '', vid_stem, flags=re.IGNORECASE).strip()
+
+    json_candidates = [
+        (x, _strip_drive_label(x["name"]))
+        for x in chosen_unit["sub"]
+        if _strip_drive_label(x["name"]).endswith(".json")
+    ]
+    exact_json_names = {f"{vid_stem}_meta.json", f"{vid_stem}.json", f"{vid_stem}-metadata.json", f"{vid_stem}_metadata.json"}
+    json_item = next((x for x, cname in json_candidates if cname in exact_json_names), None)
+    if not json_item:
+        prefix_matches = []
+        for x, cname in json_candidates:
+            mp = _meta_prefix(cname)
+            if mp and (vid_stem == mp or vid_stem.startswith(mp + "_") or vid_stem.startswith(mp + "-") or vid_stem.startswith(mp + " ")):
+                prefix_matches.append((len(mp), x))
+        if prefix_matches:
+            prefix_matches.sort(key=lambda pair: pair[0], reverse=True)
+            json_item = prefix_matches[0][1]
+
     if json_item:
+        print(f"[HorrorUploader] Matched metadata file: {json_item['name']}", flush=True)
         jp = BUILD_DIR / "meta.json"
         download_file(json_item["id"], jp)
         try:
             meta = json.loads(jp.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[HorrorUploader] Metadata parse warning: {e}", flush=True)
+    else:
+        print(f"[HorrorUploader] WARNING: No matching .json metadata found for '{vid_stem}'", flush=True)
 
     def _clean_title(raw_name: str) -> str:
         s = re.sub(r'\.mp4.*$', '', str(raw_name), flags=re.IGNORECASE)
@@ -216,7 +252,22 @@ def main():
             print(f"[HorrorUploader] Upload progress: {int(status.progress() * 100)}%", flush=True)
     vid_id = resp.get("id")
 
-    thumb_item = next((x for x in chosen_unit["sub"] if any(ext in x["name"].lower() for ext in (".jpg", ".jpeg", ".png"))), None)
+    thumb_candidates = [
+        (x, _strip_drive_label(x["name"]))
+        for x in chosen_unit["sub"]
+        if any(_strip_drive_label(x["name"]).endswith(ext) for ext in (".jpg", ".jpeg", ".png", ".webp"))
+    ]
+    thumb_item = None
+    thumb_prefix_matches = []
+    for x, cname in thumb_candidates:
+        tp_name = _thumb_prefix(cname)
+        if tp_name and (vid_stem == tp_name or vid_stem.startswith(tp_name + "_") or vid_stem.startswith(tp_name + "-") or vid_stem.startswith(tp_name + " ")):
+            thumb_prefix_matches.append((len(tp_name), x))
+    if thumb_prefix_matches:
+        thumb_prefix_matches.sort(key=lambda pair: pair[0], reverse=True)
+        thumb_item = thumb_prefix_matches[0][1]
+    elif len(thumb_candidates) == 1:
+        thumb_item = thumb_candidates[0][0]
     if thumb_item and vid_id:
         tp = BUILD_DIR / "thumb.jpg"
         download_file(thumb_item["id"], tp)
