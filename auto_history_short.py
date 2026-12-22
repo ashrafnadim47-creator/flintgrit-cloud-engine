@@ -269,7 +269,39 @@ def cross_post_meta_reels(video_path: Path, meta: dict, topic_title: str):
         print(f"[Meta Cross-Post Notice]: {e}", flush=True)
 
 
+def publish_pending_unlisted():
+    youtube = get_youtube_service()
+    if not youtube:
+        print("[HistoryShorts] YouTube service unavailable for make_public.", flush=True)
+        return
+    ch_res = youtube.channels().list(part="contentDetails", mine=True).execute()
+    items = ch_res.get("items", [])
+    if not items:
+        print("[HistoryShorts] No channel found.", flush=True)
+        return
+    uploads_pl = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    pl_res = youtube.playlistItems().list(part="contentDetails", playlistId=uploads_pl, maxResults=10).execute()
+    vid_ids = [it["contentDetails"]["videoId"] for it in pl_res.get("items", [])]
+    if not vid_ids:
+        print("[HistoryShorts] No recent videos found.", flush=True)
+        return
+    vids_res = youtube.videos().list(part="status,snippet", id=",".join(vid_ids)).execute()
+    published = 0
+    for v in vids_res.get("items", []):
+        if v.get("status", {}).get("privacyStatus") == "unlisted":
+            vid = v["id"]
+            title = v.get("snippet", {}).get("title", vid)
+            youtube.videos().update(part="status", body={"id": vid, "status": {"privacyStatus": "public"}}).execute()
+            print(f"[HistoryShorts] Made PUBLIC: {title} ({vid})", flush=True)
+            published += 1
+    if published == 0:
+        print("[HistoryShorts] No unlisted videos found to publish.", flush=True)
+
 def main():
+    if os.environ.get("UPLOAD_MODE", "auto").strip().lower() == "make_public":
+        print("=== HISTORY SHORTS: MAKE_PUBLIC MODE ===", flush=True)
+        publish_pending_unlisted()
+        return
     print("=== HISTORY SHORTS DRIVE -> YOUTUBE FAST UPLOADER ===", flush=True)
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
 
