@@ -42,20 +42,37 @@ def save_uploaded_history(folder_id: str, folder_name: str, yt_url: str):
 
 
 def scrape_drive_folder_items(folder_id: str) -> list:
-    url = f"https://drive.google.com/drive/folders/{folder_id}"
+    fid = folder_id
+    items, seen = [], set()
+    # Primary: embeddedfolderview lists ALL items (bypasses ~50-item cap on /drive/folders/)
+    try:
+        emb_url = f"https://drive.google.com/embeddedfolderview?id={fid}#list"
+        req = urllib.request.Request(emb_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+        emb_html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+        for m in re.finditer(
+            r'href="https://(?:drive|docs)\.google\.com/(?:drive/folders/|[^"]*/d/)([a-zA-Z0-9_-]{15,})[^"]*"[^>]*>.*?<div class="flip-entry-title">([^<]+)</div>',
+            emb_html,
+            re.S,
+        ):
+            item_id, name = m.group(1), m.group(2).strip()
+            if item_id not in seen:
+                seen.add(item_id)
+                items.append({"id": item_id, "name": name})
+    except Exception:
+        pass
+    if items:
+        return items
+    # Fallback: standard folder HTML
+    url = f"https://drive.google.com/drive/folders/{fid}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="ignore")
-    items = []
-    seen = set()
+    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
     for m in re.finditer(r'aria-label="([^"]+)"', html):
         name = m.group(1).strip()
         snippet = html[m.start():m.start() + 700]
         m_id = re.search(r'data-id="([a-zA-Z0-9_-]{15,})"', snippet)
-        if m_id:
-            fid = m_id.group(1)
-            if fid not in seen:
-                seen.add(fid)
-                items.append({"id": fid, "name": name})
+        if m_id and m_id.group(1) not in seen:
+            seen.add(m_id.group(1))
+            items.append({"id": m_id.group(1), "name": name})
     return items
 
 

@@ -219,14 +219,40 @@ def list_cartoon_videos_from_drive():
     files = []
     for fid_dir in folder_ids:
         url = f"https://drive.google.com/drive/folders/{fid_dir}"
-        print(f"[CartoonUploader] Fetching folder index from: {url}", flush=True)
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+        emb_url = f"https://drive.google.com/embeddedfolderview?id={fid_dir}#list"
+        print(f"[CartoonUploader] Fetching full folder index from: {emb_url}", flush=True)
+        html = ""
+        emb_html = ""
         try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
             html = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', errors='ignore')
         except Exception as e:
-            print(f"[CartoonUploader] Failed to read Drive folder HTML ({fid_dir}): {e}", flush=True)
-            continue
+            print(f"[CartoonUploader] Standard Drive HTML skipped ({fid_dir}): {e}", flush=True)
 
+        # Primary: embeddedfolderview lists ALL items beyond the ~50-item cap on /drive/folders/
+        try:
+            req_emb = urllib.request.Request(emb_url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+            emb_html = urllib.request.urlopen(req_emb, timeout=30).read().decode('utf-8', errors='ignore')
+        except Exception as e:
+            print(f"[CartoonUploader] embeddedfolderview failed ({fid_dir}): {e}", flush=True)
+
+        # Enrich metadata HTML so fetch_drive_json_metadata also sees files past item #50
+        combined_html = html
+        if emb_html:
+            emb_entries = re.findall(
+                r'href="https://(?:drive|docs)\.google\.com/[^"]*/d/([a-zA-Z0-9_-]+)/[^"]*"[^>]*>.*?<div class="flip-entry-title">([^<]+)</div>',
+                emb_html,
+                re.S,
+            )
+            extra_tags = []
+            for fid, raw_name in emb_entries:
+                name = raw_name.strip()
+                extra_tags.append(f'<div aria-label="{name}" data-id="{fid}"></div>')
+                if name.lower().endswith('.mp4') and not any(f['id'] == fid for f in files):
+                    files.append({'name': name, 'id': fid, 'html': ''})
+            combined_html = html + "\n" + "\n".join(extra_tags)
+
+        # Fallback / merge from standard folder HTML
         for item in re.finditer(r'aria-label="([^"]*\.mp4)[^"]*"', html):
             name = item.group(1).strip()
             snippet = html[item.start():item.start()+600]
@@ -234,7 +260,11 @@ def list_cartoon_videos_from_drive():
             if m_id:
                 fid = m_id.group(1)
                 if not any(f['id'] == fid for f in files):
-                    files.append({'name': name, 'id': fid, 'html': html})
+                    files.append({'name': name, 'id': fid, 'html': combined_html})
+
+        for f in files:
+            if not f['html']:
+                f['html'] = combined_html
 
     print(f"[CartoonUploader] Found {len(files)} MP4 files across {len(folder_ids)} folder(s):", flush=True)
     for f in files:

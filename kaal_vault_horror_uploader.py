@@ -66,10 +66,29 @@ def publish_pending_unlisted():
 
 
 def scrape_items(fid: str):
-    url = f"https://drive.google.com/drive/folders/{fid}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="ignore")
     items, seen = [], set()
+    # Primary: embeddedfolderview lists ALL items (bypasses ~50-item cap on /drive/folders/)
+    try:
+        emb_url = f"https://drive.google.com/embeddedfolderview?id={fid}#list"
+        req = urllib.request.Request(emb_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+        emb_html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+        for m in re.finditer(
+            r'href="https://(?:drive|docs)\.google\.com/(?:drive/folders/|[^"]*/d/)([a-zA-Z0-9_-]{15,})[^"]*"[^>]*>.*?<div class="flip-entry-title">([^<]+)</div>',
+            emb_html,
+            re.S,
+        ):
+            item_id, name = m.group(1), m.group(2).strip()
+            if item_id not in seen:
+                seen.add(item_id)
+                items.append({"id": item_id, "name": name})
+    except Exception:
+        pass
+    if items:
+        return items
+    # Fallback: standard folder HTML
+    url = f"https://drive.google.com/drive/folders/{fid}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
     for m in re.finditer(r'aria-label="([^"]+)"', html):
         name = m.group(1).strip()
         snippet = html[m.start():m.start() + 700]
