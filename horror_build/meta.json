@@ -1,21 +1,52 @@
 {
-  "title": "करेज डरपोक नहीं था, सबसे बहादुर क्यों था? 🥺 | Courage Hidden Truth #shorts",
-  "alt_titles": [
-    "Courage को डरपोक कहा गया, पर वो सबसे बहादुर था 💔",
-    "Courage the Cowardly Dog देखते थे? तो ये सच दिल छू लेगा 🥺 #shorts",
-    "डरते-डरते भी म्यूरील को बचाया — सबसे इमोशनल कार्टून सच",
-    "असली बहादुरी बिना डरे जीना नहीं होती ❤️ | Childhood Nostalgia",
-    "इतना डरकर भी घर छोड़कर क्यों नहीं भागा करेज? | Hindi Story"
+  "series": "Neela Darwaza",
+  "episode": 1,
+  "title": "Neela Darwaza Ep 1: Teesra Dastak | 3D Indian Horror Short",
+  "hinglish_hook": "Raat ke 2 baje neele darwaze par teen baar dastak hui... par asli Chhutki toh andar so rahi thi!",
+  "description": "Neela Darwaza - Episode 1 (Teesra Dastak). Raat ke 2 baje haveli ke neele darwaze par teen baar dastak hoti hai. Bahar se Chhutki ke rone ki awaaz aati hai, par jab Ammi peeche mudkar dekhti hain toh unke hosh udd jaate hain! Part 2 (Kuaan Ka Raaz) ke liye follow/subscribe karein.\n\n#DesiHorror #IndianFolklore #Chudail #HorrorShorts #NeelaDarwaza #3DAnimation #HindiHorror",
+  "tags": [
+    "desi horror",
+    "indian folklore horror",
+    "chudail story",
+    "hindi horror short",
+    "3d puppet horror",
+    "neela darwaza",
+    "teesra dastak",
+    "bhoot ki kahani",
+    "horror reels",
+    "youtube shorts horror"
   ],
-  "description": "बचपन में हमने सोचा कि करेज दुनिया का सबसे डरपोक कुत्ता है... लेकिन क्या आपने कभी ठहरकर सोचा कि इतना डरने के बाद भी वो उस सुनसान घर को छोड़कर क्यों नहीं भागा? इस छोटे से वीडियो में जानिए म्यूरील और करेज के रिश्ते की सबसे इमोशनल सच्चाई।\n\nTimestamps:\n0:00 करेज डरपोक नहीं था\n0:06 बचपन की गलतफहमी\n0:13 वो घर छोड़कर क्यों नहीं भागा?\n0:21 म्यूरील के लिए सबसे आगे\n0:31 असली बहादुरी की परिभाषा\n0:38 दिल छू लेने वाला सच\n\n#couragethecowardlydog #childhoodnostalgia #hindishorts #emotionalstory #cartoonfacts #nostalgia #90skids #hindistory",
-  "tags": "courage the cowardly dog hindi,courage hidden truth,courage emotional story,courage was actually brave,muriel and courage,childhood cartoon nostalgia,hindi shorts emotional,cartoon hidden truth hindi,90s kids india",
-  "thumbnail_prompt": "9:16 vertical hand-painted watercolor 2D anime YouTube Shorts thumbnail: warm golden-hour farmhouse porch close-up of adorable small fluffy pastel-pink dog with amber lantern and prairie windmill behind, twilight plum-indigo top banner 'COURAGE'S REAL SECRET', bottom rose-plum pill 'डरपोक नहीं था!', zero text clipping.",
-  "language": "hi",
-  "style": "Cinematic Watercolor-Painted 2D Anime (Method 1) + Smooth Ken Burns + Torn-Paper Transitions + RAQM Devanagari Captions + Crisp -14 LUFS VO + Subtle Acoustic Guitar/Bansuri Lo-Fi BGM",
-  "duration_seconds": 40.48,
-  "resolution": "1080x1920",
+  "hashtags": [
+    "#DesiHorror",
+    "#HindiHorror",
+    "#Chudail",
+    "#NeelaDarwaza",
+    "#IndianFolklore",
+    "#HorrorShorts",
+    "#3DAnimation"
+  ],
+  "video_file": "neela_darwaza_ep1.mp4",
+  "aspect_ratio": "9:16",
+  "resolution": "720x1280",
   "fps": 30,
-  "video_file": "courage_hidden_truth_20261223.mp4",
-  "thumbnail_file": "courage_thumbnail_9x16.png",
-  "created_at": "2026-12-23T06:26:14+05:30"
+  "duration_seconds": 29.12,
+  "cast": ["Ammi", "Chhutki", "Chudail"],
+  "locations": ["Stone Well (Kuaan)", "Blue Wooden Haveli Door", "Warm Brick Room"],
+  "voiceover": {
+    "language": "hi-IN",
+    "voice": "Kore",
+    "tempo": 1.22
+  },
+  "audio_cues": {
+    "knocks_seconds": [3.15, 3.70, 4.25],
+    "creak_seconds": [15.20, 1.60],
+    "reveal_seconds": 23.60
+  },
+  "script_hi": "रात के दो बजे... हवेली के नीले दरवाज़े पर तीन बार दस्तक हुई। दादी ने कहा था—चाहे जो भी आवाज़ आए, आधी रात को दरवाज़ा मत खोलना। तभी बाहर से छुटकी के रोने की आवाज़ आई—\"अम्मी... मुझे अंदर ले लो!\" अम्मी का हाथ कांपता हुआ कुंडी की तरफ बढ़ा... पर जैसे ही उन्होंने पीछे मुड़कर देखा—असली छुटकी तो चारपाई पर गहरी नींद में सो रही थी। और तभी बाहर से फिर एक ठंडी आवाज़ आई—\"अम्मी... ये अंदर वाली... मैं नहीं हूँ।\"",
+  "next_episode": {
+    "episode": 2,
+    "title": "Kuaan Ka Raaz",
+    "cast": ["Kisan", "Chudail"]
+  },
+  "created_at": "2026-12-24T11:57:20+05:30"
 }
