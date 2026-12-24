@@ -50,3 +50,12 @@ function triggerDocumentary() {
 function triggerShadowWill() {
   triggerWorkflow("channel1_ricksclips_cloud.yml", { upload_to_youtube: "true" });
 }
+
+// Channel 9: DarwazaTales (Drive -> YouTube Shorts, Unlisted -> Public)
+function triggerDarwazaTalesUnlisted() {
+  triggerWorkflow("channel9_darwaza_tales.yml", { mode: "upload_unlisted" });
+}
+
+function triggerDarwazaTalesPublic() {
+  triggerWorkflow("channel9_darwaza_tales.yml", { mode: "make_public" });
+}
