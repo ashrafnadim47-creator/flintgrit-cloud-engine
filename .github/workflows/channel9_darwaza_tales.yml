@@ -1,0 +1,62 @@
+name: Channel 9 - DarwazaTales (Drive → YouTube Shorts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'upload_unlisted | make_public | auto'
+        required: false
+        default: 'auto'
+
+permissions:
+  contents: write
+
+jobs:
+  upload-darwaza-tales:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --upgrade pip
+          pip install requests google-api-python-client google-auth-oauthlib google-auth
+
+      - name: Run DarwazaTales Drive → YouTube Shorts Uploader
+        env:
+          CARTOON_FOLDER_ID:    "12N7cNRbI2obajsM_YDQFSOkv2MANxeRD"
+          HISTORY_FILE:         "history_ch9_darwaza_tales.json"
+          CHANNEL_NAME:         "DarwazaTales"
+          CHANNEL_CATEGORY:     "24"
+          TITLE_SUFFIX:         "#shorts #mystery #horror #hindi"
+          CHANNEL_TAGS:         "shorts,darwaza tales,hindi mystery stories,hindi horror stories,suspense stories in hindi,darawni kahaniyan,rahasyamayi kahani,neela darwaza"
+          CHANNEL_DESC_LINE:    "Har roz ek nayi rahasyamayi kahani — suspense, mystery, aur khaufnak raaz sirf DarwazaTales par!"
+          PUBLISH_HOUR_IST:     "20"
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || 'auto' }}
+          GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_DARWAZA }}
+          YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_DARWAZA }}
+          YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_DARWAZA }}
+        run: python kaal_vault_horror_uploader.py
+
+      - name: Commit and Persist History
+        if: always()
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update Channel 9 DarwazaTales history [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main || true
+              git push origin main && break
+              sleep $(( (RANDOM % 4) + 2 ))
+            done
+          fi
