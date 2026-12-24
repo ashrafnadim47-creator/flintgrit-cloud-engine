@@ -190,5 +190,15 @@
     "yt_video_id": "2itlIJLmXGg",
     "published": true,
     "uploaded_at": "2026-12-23 01:13:07.657419+00:00"
+  },
+  {
+    "drive_file_id": "1EAmxBFsguI0ynCDClFPf5abV3jt2SloS",
+    "drive_file_ids": [
+      "1EAmxBFsguI0ynCDClFPf5abV3jt2SloS"
+    ],
+    "file_name": "courage_hidden_truth_20261223.mp4",
+    "yt_video_id": "AUgkJrxvbeI",
+    "published": false,
+    "uploaded_at": "2026-12-24 01:12:35.036237+00:00"
   }
 ]
