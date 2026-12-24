@@ -36,6 +36,7 @@ jobs:
           CHANNEL_NAME:         "DarwazaTales"
           CHANNEL_CATEGORY:     "24"
           TITLE_SUFFIX:         "#shorts #mystery #horror #hindi"
+          CHANNEL_TITLE_SUFFIX: "#shorts #mystery #horror #hindi"
           CHANNEL_TAGS:         "shorts,darwaza tales,hindi mystery stories,hindi horror stories,suspense stories in hindi,darawni kahaniyan,rahasyamayi kahani,neela darwaza"
           CHANNEL_DESC_LINE:    "Har roz ek nayi rahasyamayi kahani — suspense, mystery, aur khaufnak raaz sirf DarwazaTales par!"
           PUBLISH_HOUR_IST:     "20"
