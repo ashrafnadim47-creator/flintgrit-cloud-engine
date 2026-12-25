@@ -291,18 +291,38 @@ def publish_pending_unlisted():
     if not youtube:
         print("[HistoryShorts] YouTube service unavailable for make_public.", flush=True)
         return
-    ch_res = youtube.channels().list(part="contentDetails", mine=True).execute()
-    items = ch_res.get("items", [])
-    if not items:
-        print("[HistoryShorts] No channel found.", flush=True)
-        return
-    uploads_pl = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
-    pl_res = youtube.playlistItems().list(part="contentDetails", playlistId=uploads_pl, maxResults=10).execute()
-    vid_ids = [it["contentDetails"]["videoId"] for it in pl_res.get("items", [])]
+    vid_ids = []
+    try:
+        ch_res = youtube.channels().list(part="contentDetails", mine=True).execute()
+        items = ch_res.get("items", [])
+        if not items:
+            print("[HistoryShorts] No channel found.", flush=True)
+            return
+        uploads_pl = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        pl_res = youtube.playlistItems().list(part="contentDetails", playlistId=uploads_pl, maxResults=10).execute()
+        vid_ids = [it["contentDetails"]["videoId"] for it in pl_res.get("items", [])]
+    except Exception as e:
+        print(f"[HistoryShorts] channels.list unavailable ({e}); falling back to history_shorts_uploaded.json", flush=True)
+        try:
+            hist = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+            for row in hist[-5:]:
+                u = str(row.get("yt_url", ""))
+                if "/shorts/" in u:
+                    vid_ids.append(u.split("/shorts/")[-1].split("?")[0].strip())
+                elif "v=" in u:
+                    vid_ids.append(u.split("v=")[-1].split("&")[0].strip())
+        except Exception as he:
+            print(f"[HistoryShorts] Could not read history fallback: {he}", flush=True)
+            return
     if not vid_ids:
         print("[HistoryShorts] No recent videos found.", flush=True)
         return
-    vids_res = youtube.videos().list(part="status,snippet", id=",".join(vid_ids)).execute()
+    try:
+        vids_res = youtube.videos().list(part="status,snippet", id=",".join(vid_ids)).execute()
+    except Exception as e:
+        print(f"[HistoryShorts] videos.list unavailable (upload-only token scope): {e}", flush=True)
+        print("[HistoryShorts] Note: regenerate YT_REFRESH_TOKEN with https://www.googleapis.com/auth/youtube scope to enable make_public.", flush=True)
+        return
     published = 0
     for v in vids_res.get("items", []):
         if v.get("status", {}).get("privacyStatus") == "unlisted":

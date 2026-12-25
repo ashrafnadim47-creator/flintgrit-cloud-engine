@@ -112,7 +112,15 @@ def main():
     with open("manifest.json", "r", encoding="utf-8") as f:
         manifest = json.load(f)
 
-    slug = manifest.get("slug", "doc")
+    slug = (manifest.get("slug") or "").strip()
+    if not slug:
+        import hashlib, re
+        raw_title = (manifest.get("title") or "").strip()
+        if raw_title:
+            slug = re.sub(r"[^a-zA-Z0-9]+", "_", raw_title).strip("_").lower()[:48]
+        else:
+            parts_sig = ",".join(str(p.get("id", p.get("name", ""))) for p in manifest.get("parts", []))
+            slug = "doc_" + hashlib.sha256(parts_sig.encode("utf-8")).hexdigest()[:12]
     marker_name = f"uploaded_{slug}.txt"
     if marker_name in files:
         print(f"[Doc] Already uploaded ({marker_name} exists). Skipping cleanly.")
