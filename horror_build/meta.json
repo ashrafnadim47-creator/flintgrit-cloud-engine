@@ -1,52 +1,21 @@
 {
-  "series": "Neela Darwaza",
-  "episode": 1,
-  "title": "Neela Darwaza Ep 1: Teesra Dastak | 3D Indian Horror Short",
-  "hinglish_hook": "Raat ke 2 baje neele darwaze par teen baar dastak hui... par asli Chhutki toh andar so rahi thi!",
-  "description": "Neela Darwaza - Episode 1 (Teesra Dastak). Raat ke 2 baje haveli ke neele darwaze par teen baar dastak hoti hai. Bahar se Chhutki ke rone ki awaaz aati hai, par jab Ammi peeche mudkar dekhti hain toh unke hosh udd jaate hain! Part 2 (Kuaan Ka Raaz) ke liye follow/subscribe karein.\n\n#DesiHorror #IndianFolklore #Chudail #HorrorShorts #NeelaDarwaza #3DAnimation #HindiHorror",
-  "tags": [
-    "desi horror",
-    "indian folklore horror",
-    "chudail story",
-    "hindi horror short",
-    "3d puppet horror",
-    "neela darwaza",
-    "teesra dastak",
-    "bhoot ki kahani",
-    "horror reels",
-    "youtube shorts horror"
+  "title": "निंजा हट्टोरी ने केनिची के लिए अपना घर क्यों छोड़ा? 🥺 | Ninja Hattori Hidden Truth #shorts",
+  "alt_titles": [
+    "Ninja Hattori कभी सिर्फ़ मदद करने नहीं आया था 💔 | Emotional Cartoon Truth",
+    "Ninja Hattori देखते थे? तो यह सच दिल छू लेगा 🥺 #shorts",
+    "इगा पहाड़ों से केनिची के घर तक — हट्टोरी का छुपा दर्द | Hindi Story",
+    "सच्चा रक्षक ताक़त नहीं, परिवार की मुस्कान बचाता है ❤️ | Ninja Hattori",
+    "क्यों हर मुश्किल में केनिची के आगे खड़ा था हट्टोरी? | Childhood Nostalgia"
   ],
-  "hashtags": [
-    "#DesiHorror",
-    "#HindiHorror",
-    "#Chudail",
-    "#NeelaDarwaza",
-    "#IndianFolklore",
-    "#HorrorShorts",
-    "#3DAnimation"
-  ],
-  "video_file": "neela_darwaza_ep1.mp4",
-  "aspect_ratio": "9:16",
-  "resolution": "720x1280",
+  "description": "बचपन में हमें लगता था निंजा हट्टोरी बस छतों पर कूदने वाला एक मज़ेदार निंजा है... लेकिन क्या आपने कभी सोचा है कि इगा पहाड़ों का सबसे होशियार निंजा अपना गाँव छोड़कर एक आम बच्चे के घर क्यों रहने लगा? इस छोटे से वीडियो में जानिए हट्टोरी के बचपन की सबसे इमोशनल सच्चाई।\n\nTimestamps:\n0:00 हट्टोरी सिर्फ़ मदद करने नहीं आया था\n0:06 बचपन की छतों वाली मस्ती\n0:13 अपना गाँव क्यों छोड़ दिया?\n0:20 अकेली ट्रेनिंग और परिवार की कमी\n0:29 केनिची के घर की गर्माहट\n0:37 सच्चे रक्षक की पहचान\n\n#ninjahattori #kenichi #childhoodnostalgia #hindishorts #emotionalstory #cartoonfacts #90skids #nostalgia",
+  "tags": "ninja hattori hindi,ninja hattori hidden truth,why hattori left iga,hattori kenichi emotional,ninja hattori nostalgia,childhood cartoon emotional,hindi shorts emotional,cartoon hidden truth hindi,90s kids india",
+  "thumbnail_prompt": "9:16 vertical hand-painted watercolor 2D anime YouTube Shorts thumbnail: misty dawn rooftop close-up of friendly blue-clad young ninja boy with red scarf and drifting crimson maple leaves, top bamboo-slate and coral banner 'HATTORI'S SECRET', bottom crimson-lacquer pill 'घर क्यों छोड़ा था?', zero text clipping.",
+  "language": "hi",
+  "style": "Cinematic Watercolor-Painted 2D Anime (Method 1) + Smooth Ken Burns + Torn-Paper Transitions + RAQM Devanagari Captions + Crisp -14 LUFS VO + Subtle Japanese Lo-Fi BGM",
+  "duration_seconds": 42.89,
+  "resolution": "1080x1920",
   "fps": 30,
-  "duration_seconds": 29.12,
-  "cast": ["Ammi", "Chhutki", "Chudail"],
-  "locations": ["Stone Well (Kuaan)", "Blue Wooden Haveli Door", "Warm Brick Room"],
-  "voiceover": {
-    "language": "hi-IN",
-    "voice": "Kore",
-    "tempo": 1.22
-  },
-  "audio_cues": {
-    "knocks_seconds": [3.15, 3.70, 4.25],
-    "creak_seconds": [15.20, 1.60],
-    "reveal_seconds": 23.60
-  },
-  "script_hi": "रात के दो बजे... हवेली के नीले दरवाज़े पर तीन बार दस्तक हुई। दादी ने कहा था—चाहे जो भी आवाज़ आए, आधी रात को दरवाज़ा मत खोलना। तभी बाहर से छुटकी के रोने की आवाज़ आई—\"अम्मी... मुझे अंदर ले लो!\" अम्मी का हाथ कांपता हुआ कुंडी की तरफ बढ़ा... पर जैसे ही उन्होंने पीछे मुड़कर देखा—असली छुटकी तो चारपाई पर गहरी नींद में सो रही थी। और तभी बाहर से फिर एक ठंडी आवाज़ आई—\"अम्मी... ये अंदर वाली... मैं नहीं हूँ।\"",
-  "next_episode": {
-    "episode": 2,
-    "title": "Kuaan Ka Raaz",
-    "cast": ["Kisan", "Chudail"]
-  },
-  "created_at": "2026-12-24T11:57:20+05:30"
+  "video_file": "hattori_hidden_truth_20261221.mp4",
+  "thumbnail_file": "hattori_thumbnail_9x16.png",
+  "created_at": "2026-12-21T06:46:28+05:30"
 }
