@@ -51,18 +51,31 @@ def publish_pending_unlisted():
     yt = get_youtube_service()
     if not yt:
         sys.exit(1)
-    target = pending[-1]
-    vid_id = target["yt_video_id"]
-    try:
-        yt.videos().update(part="status", body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}).execute()
-        print(f"[HorrorUploader] LIVE PUBLIC: https://youtube.com/watch?v={vid_id}", flush=True)
-    except Exception as e:
-        if "404" in str(e) or "videoNotFound" in str(e):
-            print(f"[HorrorUploader] Video {vid_id} was deleted on YouTube (404). Marking published=True to skip.", flush=True)
-        else:
-            raise
-    target["published"] = True
-    save_history(hist)
+    published_count = 0
+    failed = []
+    for target in pending:
+        vid_id = target["yt_video_id"]
+        try:
+            yt.videos().update(
+                part="status",
+                body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}
+            ).execute()
+            target["published"] = True
+            save_history(hist)
+            print(f"[HorrorUploader] LIVE PUBLIC: https://youtube.com/watch?v={vid_id}", flush=True)
+            published_count += 1
+        except Exception as e:
+            err_str = str(e)
+            if "404" in err_str or "videoNotFound" in err_str:
+                print(f"[HorrorUploader] Video {vid_id} was deleted on YouTube (404). Marking published=True to skip.", flush=True)
+                target["published"] = True
+                save_history(hist)
+            else:
+                print(f"[HorrorUploader] FAILED publishing {vid_id}: {e}", flush=True)
+                failed.append((vid_id, err_str))
+    print(f"[HorrorUploader] Publish summary: {published_count} made public, {len(failed)} failed.", flush=True)
+    if failed:
+        sys.exit(1)
 
 
 def scrape_items(fid: str):

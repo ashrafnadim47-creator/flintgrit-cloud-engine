@@ -56,17 +56,21 @@ function triggerWorkflow(workflowFile, inputs) {
   }
 }
 
-// Morning 6:00 AM IST: Upload Unlisted on Ch1, Ch2, Ch3, Ch5 & Documentary
+// Morning 6:00 AM IST: Upload Unlisted on ALL channels (Ch1-Ch9 & Documentary)
 function morningUploadUnlistedAll() {
   triggerWorkflow("channel1_shadow_will_unified.yml", { mode: "upload_unlisted", format: "short" });
   triggerWorkflow("channel2_vice_city_pulse.yml", { mode: "upload_unlisted" });
   triggerWorkflow("channel3_flint_and_grit.yml", { mode: "upload_unlisted" });
   triggerWorkflow("channel5_daily_cartoon_shorts.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("channel6_kaal_vault_horror.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("channel7_ricks_clip_3d.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("channel8_zen_iq.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("channel9_darwaza_tales.yml", { mode: "upload_unlisted" });
   triggerWorkflow("daily_documentary.yml", { mode: "upload_unlisted" });
   triggerStickmanMode("upload_unlisted");
 }
 
-// 1. Dopahar 1:00 PM IST (Ch2 - Make Public)
+// 1. Shaam 7:00 PM IST (Ch2 - Make Public)
 function triggerViceCityPulse() {
   triggerWorkflow("channel2_vice_city_pulse.yml", { mode: "make_public" });
 }
@@ -81,14 +85,48 @@ function triggerHistoryShorts() {
   triggerWorkflow("daily_history_shorts.yml");
 }
 
-// 4. Dopahar 1:00 PM IST (Ch5 - Make Public)
+// 4. Shaam 7:00 PM IST (Ch5 - Make Public)
 function triggerCartoonShorts() {
   triggerWorkflow("channel5_daily_cartoon_shorts.yml", { mode: "make_public" });
 }
 
-// 5. Dopahar 1:00 PM IST (Ch3 - Make Public)
+// 5. Shaam 7:00 PM IST (Ch3 - Make Public)
 function triggerFlintAndGrit() {
   triggerWorkflow("channel3_flint_and_grit.yml", { mode: "make_public" });
+}
+
+// 6. Raat 8:00 PM IST (Ch6 - Kaal Vault Horror - Make Public)
+function triggerKaalVaultHorror() {
+  triggerWorkflow("channel6_kaal_vault_horror.yml", { mode: "make_public" });
+}
+
+// 7. Subah 7:00 AM IST (Ch7 - Ricks Clip 3D - Make Public)
+function triggerRicksClip3D() {
+  triggerWorkflow("channel7_ricks_clip_3d.yml", { mode: "make_public" });
+}
+
+// 8. Dopahar 1:00 PM IST (Ch8 - ZEN IQ - Make Public)
+function triggerZenIQ() {
+  triggerWorkflow("channel8_zen_iq.yml", { mode: "make_public" });
+}
+
+// 9. Raat 8:00 PM IST (Ch9 - DarwazaTales - Make Public)
+function triggerDarwazaTales() {
+  triggerWorkflow("channel9_darwaza_tales.yml", { mode: "make_public" });
+}
+
+// Manual 1-click helper: Make ALL pending unlisted videos PUBLIC right now across all channels
+function makePublicAllNow() {
+  triggerWorkflow("channel1_shadow_will_unified.yml", { mode: "make_public", format: "short" });
+  triggerWorkflow("channel2_vice_city_pulse.yml", { mode: "make_public" });
+  triggerWorkflow("channel3_flint_and_grit.yml", { mode: "make_public" });
+  triggerWorkflow("channel5_daily_cartoon_shorts.yml", { mode: "make_public" });
+  triggerWorkflow("channel6_kaal_vault_horror.yml", { mode: "make_public" });
+  triggerWorkflow("channel7_ricks_clip_3d.yml", { mode: "make_public" });
+  triggerWorkflow("channel8_zen_iq.yml", { mode: "make_public" });
+  triggerWorkflow("channel9_darwaza_tales.yml", { mode: "make_public" });
+  triggerWorkflow("daily_documentary.yml", { mode: "make_public" });
+  triggerStickmanMode("make_public");
 }
 
 function triggerStickmanMode(mode) {
@@ -205,7 +243,43 @@ function setupAllDailyTriggers() {
     .inTimezone("Asia/Kolkata")
     .create();
 
-  Logger.log("SUCCESS! Sabhi 5 daily triggers set ho chuke hain (Asia/Kolkata timezone).");
+  // 6. Ch6 (Kaal Vault Horror) - Raat 8:00 PM IST (20:00) -> Make PUBLIC
+  ScriptApp.newTrigger("triggerKaalVaultHorror")
+    .timeBased()
+    .atHour(20)
+    .nearMinute(0)
+    .everyDays(1)
+    .inTimezone("Asia/Kolkata")
+    .create();
+
+  // 7. Ch7 (Ricks Clip 3D) - Subah 7:00 AM IST -> Make PUBLIC
+  ScriptApp.newTrigger("triggerRicksClip3D")
+    .timeBased()
+    .atHour(7)
+    .nearMinute(0)
+    .everyDays(1)
+    .inTimezone("Asia/Kolkata")
+    .create();
+
+  // 8. Ch8 (ZEN IQ) - Dopahar 1:00 PM IST (13:00) -> Make PUBLIC
+  ScriptApp.newTrigger("triggerZenIQ")
+    .timeBased()
+    .atHour(13)
+    .nearMinute(2)
+    .everyDays(1)
+    .inTimezone("Asia/Kolkata")
+    .create();
+
+  // 9. Ch9 (DarwazaTales) - Raat 8:00 PM IST (20:02) -> Make PUBLIC
+  ScriptApp.newTrigger("triggerDarwazaTales")
+    .timeBased()
+    .atHour(20)
+    .nearMinute(2)
+    .everyDays(1)
+    .inTimezone("Asia/Kolkata")
+    .create();
+
+  Logger.log("SUCCESS! Sabhi daily triggers (Ch1-Ch9, History, Documentary, Stickman VS) set ho chuke hain (Asia/Kolkata timezone).");
 }
 
 /**

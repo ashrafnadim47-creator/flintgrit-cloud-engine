@@ -51,26 +51,43 @@ def publish_pending_unlisted():
     yt = get_youtube_service()
     if not yt:
         sys.exit(1)
-    target = pending_pub[-1]
-    vid_id = target["yt_video_id"]
-    print(f"[{CHANNEL_NAME}] Publishing unlisted video {vid_id} -> PUBLIC...", flush=True)
-    last_err = None
-    for attempt in range(1, 4):
-        try:
-            yt.videos().update(
-                part="status",
-                body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}
-            ).execute()
-            target["published"] = True
-            HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
-            print(f"[{CHANNEL_NAME}] LIVE PUBLIC: https://youtube.com/shorts/{vid_id}", flush=True)
-            return
-        except Exception as e:
-            last_err = e
-            print(f"[{CHANNEL_NAME}] Publish retry {attempt}/3 failed: {e}", flush=True)
-            time.sleep(3 * attempt)
-    print(f"[{CHANNEL_NAME}] ERROR publishing {vid_id} after 3 attempts: {last_err}", flush=True)
-    sys.exit(1)
+    published_count = 0
+    failed = []
+    for target in pending_pub:
+        vid_id = target["yt_video_id"]
+        print(f"[{CHANNEL_NAME}] Publishing unlisted video {vid_id} -> PUBLIC...", flush=True)
+        last_err = None
+        ok = False
+        for attempt in range(1, 4):
+            try:
+                yt.videos().update(
+                    part="status",
+                    body={"id": vid_id, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}
+                ).execute()
+                target["published"] = True
+                HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
+                print(f"[{CHANNEL_NAME}] LIVE PUBLIC: https://youtube.com/shorts/{vid_id}", flush=True)
+                published_count += 1
+                ok = True
+                break
+            except Exception as e:
+                err_str = str(e)
+                if "404" in err_str or "videoNotFound" in err_str:
+                    print(f"[{CHANNEL_NAME}] Video {vid_id} was deleted on YouTube (404). Marking published=True to skip.", flush=True)
+                    target["published"] = True
+                    HISTORY_FILE.write_text(json.dumps(hist[-100:], indent=2), encoding="utf-8")
+                    ok = True
+                    break
+                last_err = e
+                print(f"[{CHANNEL_NAME}] Publish retry {attempt}/3 failed for {vid_id}: {e}", flush=True)
+                time.sleep(3 * attempt)
+        if not ok:
+            failed.append((vid_id, str(last_err)))
+    print(f"[{CHANNEL_NAME}] Publish summary: {published_count} made public, {len(failed)} failed.", flush=True)
+    if failed:
+        for vid_id, err in failed:
+            print(f"[{CHANNEL_NAME}] FAILED {vid_id}: {err}", flush=True)
+        sys.exit(1)
 
 def build_publish_status():
     if UPLOAD_MODE == "upload_unlisted":
