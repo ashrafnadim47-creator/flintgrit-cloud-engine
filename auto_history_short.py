@@ -208,7 +208,10 @@ def get_youtube_service():
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=["https://www.googleapis.com/auth/youtube.upload"],
+        scopes=[
+            "https://www.googleapis.com/auth/youtube",
+            "https://www.googleapis.com/auth/youtube.upload",
+        ],
     )
     return build("youtube", "v3", credentials=creds)
 
@@ -304,7 +307,7 @@ def publish_pending_unlisted():
     except Exception as e:
         print(f"[HistoryShorts] channels.list unavailable ({e}); falling back to history_shorts_uploaded.json", flush=True)
         try:
-            hist = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+            hist = json.loads(HISTORY_JSON.read_text(encoding="utf-8"))
             for row in hist[-5:]:
                 u = str(row.get("yt_url", ""))
                 if "/shorts/" in u:
