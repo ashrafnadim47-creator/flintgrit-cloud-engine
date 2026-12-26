@@ -1,21 +1,62 @@
 {
-  "title": "निंजा हट्टोरी ने केनिची के लिए अपना घर क्यों छोड़ा? 🥺 | Ninja Hattori Hidden Truth #shorts",
-  "alt_titles": [
-    "Ninja Hattori कभी सिर्फ़ मदद करने नहीं आया था 💔 | Emotional Cartoon Truth",
-    "Ninja Hattori देखते थे? तो यह सच दिल छू लेगा 🥺 #shorts",
-    "इगा पहाड़ों से केनिची के घर तक — हट्टोरी का छुपा दर्द | Hindi Story",
-    "सच्चा रक्षक ताक़त नहीं, परिवार की मुस्कान बचाता है ❤️ | Ninja Hattori",
-    "क्यों हर मुश्किल में केनिची के आगे खड़ा था हट्टोरी? | Childhood Nostalgia"
+  "series": "Neela Darwaza",
+  "episode": 2,
+  "title": "Neela Darwaza Ep 2: Kuaan Ka Raaz | 3D Indian Horror Short",
+  "hinglish_hook": "Aadhi raat ko kueen ki rassi apne aap hilne lagi... jab kisan ne jhaanka toh neeche se ek thanda haath upar aaya!",
+  "description": "Neela Darwaza - Episode 2 (Kuaan Ka Raaz). Aadhi raat ko gaon ke purane kueen ki rassi apne aap hilne lagti hai. Jab kisan lantern lekar neeche jhaankta hai toh rassi ko koi thanda neela haath kheench leta hai—aur peeche se Chudail ki awaaz aati hai! Part 3 (Dadi Ka Chashma) jald aa raha hai.\n\n#DesiHorror #IndianFolklore #Chudail #KuaanKaRaaz #NeelaDarwaza #HindiHorror #HorrorShorts #3DAnimation",
+  "tags": [
+    "desi horror",
+    "indian folklore horror",
+    "chudail story",
+    "kuaan ka raaz",
+    "neela darwaza episode 2",
+    "hindi horror short",
+    "3d puppet horror",
+    "bhoot ki kahani",
+    "horror reels",
+    "youtube shorts horror"
   ],
-  "description": "बचपन में हमें लगता था निंजा हट्टोरी बस छतों पर कूदने वाला एक मज़ेदार निंजा है... लेकिन क्या आपने कभी सोचा है कि इगा पहाड़ों का सबसे होशियार निंजा अपना गाँव छोड़कर एक आम बच्चे के घर क्यों रहने लगा? इस छोटे से वीडियो में जानिए हट्टोरी के बचपन की सबसे इमोशनल सच्चाई।\n\nTimestamps:\n0:00 हट्टोरी सिर्फ़ मदद करने नहीं आया था\n0:06 बचपन की छतों वाली मस्ती\n0:13 अपना गाँव क्यों छोड़ दिया?\n0:20 अकेली ट्रेनिंग और परिवार की कमी\n0:29 केनिची के घर की गर्माहट\n0:37 सच्चे रक्षक की पहचान\n\n#ninjahattori #kenichi #childhoodnostalgia #hindishorts #emotionalstory #cartoonfacts #90skids #nostalgia",
-  "tags": "ninja hattori hindi,ninja hattori hidden truth,why hattori left iga,hattori kenichi emotional,ninja hattori nostalgia,childhood cartoon emotional,hindi shorts emotional,cartoon hidden truth hindi,90s kids india",
-  "thumbnail_prompt": "9:16 vertical hand-painted watercolor 2D anime YouTube Shorts thumbnail: misty dawn rooftop close-up of friendly blue-clad young ninja boy with red scarf and drifting crimson maple leaves, top bamboo-slate and coral banner 'HATTORI'S SECRET', bottom crimson-lacquer pill 'घर क्यों छोड़ा था?', zero text clipping.",
-  "language": "hi",
-  "style": "Cinematic Watercolor-Painted 2D Anime (Method 1) + Smooth Ken Burns + Torn-Paper Transitions + RAQM Devanagari Captions + Crisp -14 LUFS VO + Subtle Japanese Lo-Fi BGM",
-  "duration_seconds": 42.89,
-  "resolution": "1080x1920",
+  "hashtags": [
+    "#DesiHorror",
+    "#HindiHorror",
+    "#Chudail",
+    "#KuaanKaRaaz",
+    "#NeelaDarwaza",
+    "#IndianFolklore",
+    "#HorrorShorts",
+    "#3DAnimation"
+  ],
+  "video_file": "neela_darwaza_ep2.mp4",
+  "aspect_ratio": "9:16",
+  "resolution": "720x1280",
   "fps": 30,
-  "video_file": "hattori_hidden_truth_20261221.mp4",
-  "thumbnail_file": "hattori_thumbnail_9x16.png",
-  "created_at": "2026-12-21T06:46:28+05:30"
+  "duration_seconds": 26.38,
+  "cast": ["Kisan", "Chudail"],
+  "locations": ["Stone Well (Kuaan)", "Neem Tree Night Courtyard", "Blue Wooden Haveli Door"],
+  "voiceover": {
+    "language": "hi-IN",
+    "characters": {
+      "Kisan": {"voice": "Orus", "tempo": "1.15-1.18"},
+      "Chudail": {"voice": "Kore", "fx": "pitch_down_0.86x_cavern_echo_whisper"}
+    }
+  },
+  "audio_cues": {
+    "j_cut_rope_creak_seconds": [3.60, 2.20],
+    "reveal_seconds": 12.18,
+    "knocks_seconds": [22.60, 23.10, 23.60]
+  },
+  "visual_upgrades_applied": [
+    "1-line-1-shot Visual-First staging",
+    "Zero repeat camera angles (Wide -> ECU ripples -> OTS Kisan -> ECU claw -> Low-Angle Chudail -> Dutch-Tilt Door)",
+    "PBR & AO shadows + FogExp2 + Neem silhouettes + Fireflies + Breath puffs + Volumetric lantern cone",
+    "Film grain, teal/orange color grade, 2-frame reveal flash, corner branding",
+    "Snappy 2-4 word pop-in Hinglish captions + 1.4s Part 3 cliffhanger end card"
+  ],
+  "script_hi": "किसान: आधी रात को... कुएँ की रस्सी अपने आप हिलने लगी। बाल्टी का पानी... बिना हवा के कांप रहा था। कौन है नीचे? बाहर आओ! अरे बाप रे! कोई ठंडा हाथ रस्सी खींच रहा है!\nचुड़ैल: किसान... रस्सी तूने खींची थी... अब मेरी बारी है।\nकिसान: नीला दरवाज़ा खोलो... कोई मेरे पीछे है!",
+  "next_episode": {
+    "episode": 3,
+    "title": "Dadi Ka Chashma",
+    "cast": ["Dadi", "Chhutki", "Ammi", "Chudail"]
+  },
+  "created_at": "2026-12-25T05:25:00+05:30"
 }
