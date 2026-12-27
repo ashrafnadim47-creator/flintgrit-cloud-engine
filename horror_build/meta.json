@@ -1,15 +1,15 @@
 {
   "series": "Neela Darwaza",
-  "episode": 2,
-  "title": "Neela Darwaza Ep 2: Kuaan Ka Raaz | 3D Indian Horror Short",
-  "hinglish_hook": "Aadhi raat ko kueen ki rassi apne aap hilne lagi... jab kisan ne jhaanka toh neeche se ek thanda haath upar aaya!",
-  "description": "Neela Darwaza - Episode 2 (Kuaan Ka Raaz). Aadhi raat ko gaon ke purane kueen ki rassi apne aap hilne lagti hai. Jab kisan lantern lekar neeche jhaankta hai toh rassi ko koi thanda neela haath kheench leta hai—aur peeche se Chudail ki awaaz aati hai! Part 3 (Dadi Ka Chashma) jald aa raha hai.\n\n#DesiHorror #IndianFolklore #Chudail #KuaanKaRaaz #NeelaDarwaza #HindiHorror #HorrorShorts #3DAnimation",
+  "episode": 3,
+  "title": "Neela Darwaza Ep 3: Dadi Ka Chashma | 3D Indian Horror Short",
+  "hinglish_hook": "Chhutki ne Dadi ka sone wala chashma lagaya... aur darwaze ke bahar use ek nahi, DO LOG dikhai diye!",
+  "description": "Neela Darwaza - Episode 3 (Dadi Ka Chashma). Kisan ki cheekh sun kar poora ghar jaag jaata hai. Dadi apna sone wala chashma maangti hain—aur jab Chhutki usse bahar dekhti hai toh use sirf Kisan nahi, uske peeche Chudail bhi khadi dikhti hai! Part 4 (Tantrik Ki Rekha) agle episode mein.\n\n#DesiHorror #IndianFolklore #Chudail #DadiKaChashma #NeelaDarwaza #HindiHorror #HorrorShorts #3DAnimation",
   "tags": [
     "desi horror",
     "indian folklore horror",
     "chudail story",
-    "kuaan ka raaz",
-    "neela darwaza episode 2",
+    "dadi ka chashma",
+    "neela darwaza episode 3",
     "hindi horror short",
     "3d puppet horror",
     "bhoot ki kahani",
@@ -20,43 +20,46 @@
     "#DesiHorror",
     "#HindiHorror",
     "#Chudail",
-    "#KuaanKaRaaz",
+    "#DadiKaChashma",
     "#NeelaDarwaza",
     "#IndianFolklore",
     "#HorrorShorts",
     "#3DAnimation"
   ],
-  "video_file": "neela_darwaza_ep2.mp4",
+  "video_file": "neela_darwaza_ep3.mp4",
   "aspect_ratio": "9:16",
   "resolution": "720x1280",
   "fps": 30,
-  "duration_seconds": 26.38,
-  "cast": ["Kisan", "Chudail"],
-  "locations": ["Stone Well (Kuaan)", "Neem Tree Night Courtyard", "Blue Wooden Haveli Door"],
+  "duration_seconds": 24.41,
+  "cast": ["Dadi", "Chhutki", "Ammi", "Chudail"],
+  "locations": ["Blue Wooden Haveli Door", "Dadi Warm Brick Room (Diya + Gobo)", "Chudail Lantern Courtyard"],
   "voiceover": {
     "language": "hi-IN",
     "characters": {
-      "Kisan": {"voice": "Orus", "tempo": "1.15-1.18"},
+      "Ammi": {"voice": "Kore", "tempo": "1.10-1.12"},
+      "Dadi": {"voice": "Aoede", "tempo": 1.14},
+      "Chhutki": {"voice": "Leda", "tempo": 1.12},
       "Chudail": {"voice": "Kore", "fx": "pitch_down_0.86x_cavern_echo_whisper"}
     }
   },
   "audio_cues": {
-    "j_cut_rope_creak_seconds": [3.60, 2.20],
-    "reveal_seconds": 12.18,
-    "knocks_seconds": [22.60, 23.10, 23.60]
+    "j_cut_knocks_seconds": [0.15, 0.65, 1.15],
+    "creak_seconds": [8.15, 1.60],
+    "reveal_seconds": 13.00
   },
   "visual_upgrades_applied": [
-    "1-line-1-shot Visual-First staging",
-    "Zero repeat camera angles (Wide -> ECU ripples -> OTS Kisan -> ECU claw -> Low-Angle Chudail -> Dutch-Tilt Door)",
-    "PBR & AO shadows + FogExp2 + Neem silhouettes + Fireflies + Breath puffs + Volumetric lantern cone",
-    "Film grain, teal/orange color grade, 2-frame reveal flash, corner branding",
-    "Snappy 2-4 word pop-in Hinglish captions + 1.4s Part 3 cliffhanger end card"
+    "Direct story continuation from Ep 2 cliffhanger (Kisan pounding on Blue Door)",
+    "1-line-1-shot Visual-First staging with zero repeat angles",
+    "Full 3D Dadi puppet + round gold spectacles + flickering brass Diya + moonlight window gobo bars",
+    "Chhutki wearing glowing gold spectacles during discovery shot",
+    "Warm-to-cold horror lighting shift + FogExp2 + film grain + teal/orange grade + 2-frame reveal flash",
+    "4 distinct Hindi voices + Chudail cavern whisper FX + Part 4 cliffhanger end card"
   ],
-  "script_hi": "किसान: आधी रात को... कुएँ की रस्सी अपने आप हिलने लगी। बाल्टी का पानी... बिना हवा के कांप रहा था। कौन है नीचे? बाहर आओ! अरे बाप रे! कोई ठंडा हाथ रस्सी खींच रहा है!\nचुड़ैल: किसान... रस्सी तूने खींची थी... अब मेरी बारी है।\nकिसान: नीला दरवाज़ा खोलो... कोई मेरे पीछे है!",
+  "script_hi": "अम्मी: किसान भैया की चीख से... पूरा घर जाग गया।\nदादी: छुटकी... मेरा सोने वाला चश्मा ला, बाहर कौन है?\nछुटकी: दादी... चश्मे से बाहर... दो लोग दिख रहे हैं!\nचुड़ैल: सिर्फ किसान नहीं... अब मैं भी बाहर हूँ।\nअम्मी: हाय राम! कल तांत्रिक को बुलाना होगा!",
   "next_episode": {
-    "episode": 3,
-    "title": "Dadi Ka Chashma",
-    "cast": ["Dadi", "Chhutki", "Ammi", "Chudail"]
+    "episode": 4,
+    "title": "Tantrik Ki Rekha",
+    "cast": ["Tantrik", "Kisan", "Ammi"]
   },
-  "created_at": "2026-12-25T05:25:00+05:30"
+  "created_at": "2026-12-26T05:38:00+05:30"
 }
