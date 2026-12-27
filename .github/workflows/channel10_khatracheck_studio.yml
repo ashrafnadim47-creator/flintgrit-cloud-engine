@@ -1,0 +1,63 @@
+name: Channel 10 - KhatraCheck Studio (Drive → YouTube Shorts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'upload_unlisted | make_public | auto'
+        required: false
+        default: 'auto'
+
+permissions:
+  contents: write
+
+jobs:
+  upload-khatracheck-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --upgrade pip
+          pip install requests google-api-python-client google-auth-oauthlib google-auth
+
+      - name: Run KhatraCheck Studio Drive → YouTube Shorts Uploader
+        env:
+          CARTOON_FOLDER_ID:    "1oSXF-MzzCZWm78R01ulVshGzEllc7Vnb"
+          HISTORY_FILE:         "history_ch10_khatracheck_studio.json"
+          CHANNEL_NAME:         "KhatraCheck Studio"
+          CHANNEL_CATEGORY:     "24"
+          TITLE_SUFFIX:         "#shorts #hindi #khatracheck"
+          CHANNEL_TITLE_SUFFIX: "#shorts #hindi #khatracheck"
+          CHANNEL_TAGS:         "shorts,khatracheck,khatracheck studio,hindi stories,what if hindi,desi animation,viral shorts"
+          CHANNEL_DESC_LINE:    "Welcome to KhatraCheck Studio — roz shaam 6 baje nayi mazedaar aur hatke Hindi stories!"
+          PUBLISH_HOUR_IST:     "18"
+          UPLOAD_MODE:          ${{ github.event.inputs.mode || 'auto' }}
+          GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID_CH5:     ${{ secrets.YT_CLIENT_ID_KHATRACHECK }}
+          YT_CLIENT_SECRET_CH5: ${{ secrets.YT_CLIENT_SECRET_KHATRACHECK }}
+          YT_REFRESH_TOKEN_CH5: ${{ secrets.YT_REFRESH_TOKEN_KHATRACHECK }}
+        run: python kaal_vault_horror_uploader.py
+
+      - name: Commit and Persist History
+        if: always()
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update Channel 10 KhatraCheck Studio history [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main || true
+              git push origin main && break
+              sleep $(( (RANDOM % 4) + 2 ))
+            done
+          fi

@@ -66,6 +66,7 @@ function morningUploadUnlistedAll() {
   triggerWorkflow("channel7_ricks_clip_3d.yml", { mode: "upload_unlisted" });
   triggerWorkflow("channel8_zen_iq.yml", { mode: "upload_unlisted" });
   triggerWorkflow("channel9_darwaza_tales.yml", { mode: "upload_unlisted" });
+  triggerWorkflow("channel10_khatracheck_studio.yml", { mode: "upload_unlisted" });
   triggerWorkflow("daily_documentary.yml", { mode: "upload_unlisted" });
   triggerStickmanMode("upload_unlisted");
 }
@@ -115,6 +116,11 @@ function triggerDarwazaTales() {
   triggerWorkflow("channel9_darwaza_tales.yml", { mode: "make_public" });
 }
 
+// 10. Shaam 6:00 PM IST (Ch10 - KhatraCheck Studio - Make Public)
+function triggerKhatraCheckStudio() {
+  triggerWorkflow("channel10_khatracheck_studio.yml", { mode: "make_public" });
+}
+
 // Manual 1-click helper: Make ALL pending unlisted videos PUBLIC right now across all channels
 function makePublicAllNow() {
   triggerWorkflow("channel1_shadow_will_unified.yml", { mode: "make_public", format: "short" });
@@ -125,6 +131,7 @@ function makePublicAllNow() {
   triggerWorkflow("channel7_ricks_clip_3d.yml", { mode: "make_public" });
   triggerWorkflow("channel8_zen_iq.yml", { mode: "make_public" });
   triggerWorkflow("channel9_darwaza_tales.yml", { mode: "make_public" });
+  triggerWorkflow("channel10_khatracheck_studio.yml", { mode: "make_public" });
   triggerWorkflow("daily_documentary.yml", { mode: "make_public" });
   triggerStickmanMode("make_public");
 }
@@ -279,7 +286,16 @@ function setupAllDailyTriggers() {
     .inTimezone("Asia/Kolkata")
     .create();
 
-  Logger.log("SUCCESS! Sabhi daily triggers (Ch1-Ch9, History, Documentary, Stickman VS) set ho chuke hain (Asia/Kolkata timezone).");
+  // 10. Ch10 (KhatraCheck Studio) - Shaam 6:00 PM IST (18:00) -> Make PUBLIC
+  ScriptApp.newTrigger("triggerKhatraCheckStudio")
+    .timeBased()
+    .atHour(18)
+    .nearMinute(0)
+    .everyDays(1)
+    .inTimezone("Asia/Kolkata")
+    .create();
+
+  Logger.log("SUCCESS! Sabhi daily triggers (Ch1-Ch10, History, Documentary, Stickman VS) set ho chuke hain (Asia/Kolkata timezone).");
 }
 
 /**
