@@ -200,7 +200,13 @@ def main():
 
     def _meta_prefix(clean_fname: str) -> str:
         s = re.sub(r'\.(json|txt)$', '', clean_fname, flags=re.IGNORECASE)
-        s = re.sub(r'[-_](meta|metadata)$', '', s, flags=re.IGNORECASE)
+        s = re.sub(r'[-_](meta|metadata)(?:[-_]\d{8})?$', '', s, flags=re.IGNORECASE)
+        s = re.sub(r'[-_](meta|metadata)(?=[-_])', '', s, flags=re.IGNORECASE)
+        s = re.sub(r'[-_]\d{8}$', '', s)
+        return s.strip(' _-')
+
+    def _vid_base_prefix(stem: str) -> str:
+        s = re.sub(r'[-_]\d{8}$', '', stem)
         return s.strip(' _-')
 
     def _thumb_prefix(clean_fname: str) -> str:
@@ -211,19 +217,36 @@ def main():
     meta = {}
     vid_stem = _strip_drive_label(chosen_unit["mp4s"][0]["name"])
     vid_stem = re.sub(r'\.mp4.*$', '', vid_stem, flags=re.IGNORECASE).strip()
+    vid_base = _vid_base_prefix(vid_stem)
 
     json_candidates = [
         (x, _strip_drive_label(x["name"]))
         for x in chosen_unit["sub"]
         if _strip_drive_label(x["name"]).endswith(".json")
     ]
-    exact_json_names = {f"{vid_stem}_meta.json", f"{vid_stem}.json", f"{vid_stem}-metadata.json", f"{vid_stem}_metadata.json"}
+    exact_json_names = {
+        f"{vid_stem}_meta.json",
+        f"{vid_stem}.json",
+        f"{vid_stem}-metadata.json",
+        f"{vid_stem}_metadata.json",
+        f"{vid_base}_meta.json",
+        f"{vid_base}_meta_{vid_stem.split('_')[-1]}.json",
+        f"{vid_base}-meta-{vid_stem.split('-')[-1]}.json",
+    }
     json_item = next((x for x, cname in json_candidates if cname in exact_json_names), None)
     if not json_item:
         prefix_matches = []
         for x, cname in json_candidates:
             mp = _meta_prefix(cname)
-            if mp and (vid_stem == mp or vid_stem.startswith(mp + "_") or vid_stem.startswith(mp + "-") or vid_stem.startswith(mp + " ")):
+            if not mp:
+                continue
+            if (
+                vid_stem == mp
+                or vid_base == mp
+                or vid_stem.startswith(mp + "_")
+                or vid_stem.startswith(mp + "-")
+                or vid_stem.startswith(mp + " ")
+            ):
                 prefix_matches.append((len(mp), x))
         if prefix_matches:
             prefix_matches.sort(key=lambda pair: pair[0], reverse=True)
@@ -248,11 +271,13 @@ def main():
         s = s.replace("_", " ").replace("-", " ")
         return re.sub(r'\s+', ' ', s).strip()
 
-    suffix = os.environ.get("CHANNEL_TITLE_SUFFIX", "").strip()
+    suffix = (os.environ.get("CHANNEL_TITLE_SUFFIX") or os.environ.get("TITLE_SUFFIX") or "").strip()
     base_title = _clean_title(chosen_unit["name"])
     title = meta.get("title") or (f"{base_title} {suffix}".strip() if suffix else base_title)
-    desc = meta.get("description") or f"{title}\n\nSubscribe for daily stories!"
-    raw_tags = meta.get("tags") or ["hindi stories", "shorts", "storytelling"]
+    default_desc_line = os.environ.get("CHANNEL_DESC_LINE", "Subscribe for daily stories!").strip()
+    desc = meta.get("description") or f"{title}\n\n{default_desc_line}"
+    env_tags = [t.strip() for t in os.environ.get("CHANNEL_TAGS", "").split(",") if t.strip()]
+    raw_tags = meta.get("tags") or env_tags or ["hindi stories", "shorts", "storytelling"]
     clean_tags = []
     total_len = 0
     for t in raw_tags:

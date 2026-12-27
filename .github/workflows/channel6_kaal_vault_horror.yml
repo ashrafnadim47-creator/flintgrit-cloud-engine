@@ -1,6 +1,9 @@
 name: Channel 6 - Kaal Vault Horror (Drive → YouTube Unlisted/Public)
 
 on:
+  schedule:
+    - cron: '37 0 * * *'   # 06:07 AM IST - upload_unlisted
+    - cron: '30 14 * * *'  # 08:00 PM IST - make_public
   workflow_dispatch:
     inputs:
       mode:
@@ -36,6 +39,7 @@ jobs:
           CHANNEL_NAME:         "Kaal Vault Hindi"
           CHANNEL_CATEGORY:     "24"
           TITLE_SUFFIX:         "#horror #kahani #scary"
+          CHANNEL_TITLE_SUFFIX: "#horror #kahani #scary"
           CHANNEL_TAGS:         "horror,hindi horror stories,bhoot ki kahani,kaal vault,darawani kahaniyan,scary"
           CHANNEL_DESC_LINE:    "Welcome to Kaal Vault Hindi — Bharat ki sabse khaufnak aur an-suni horror kahaniyan!"
           PUBLISH_HOUR_IST:     "20"
