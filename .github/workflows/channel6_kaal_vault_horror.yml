@@ -1,9 +1,6 @@
 name: Channel 6 - Kaal Vault Horror (Drive → YouTube Unlisted/Public)
 
 on:
-  schedule:
-    - cron: '37 0 * * *'   # 06:07 AM IST - upload_unlisted
-    - cron: '30 14 * * *'  # 08:00 PM IST - make_public
   workflow_dispatch:
     inputs:
       mode:
