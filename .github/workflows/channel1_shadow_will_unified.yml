@@ -12,6 +12,10 @@ on:
         required: false
         default: 'short'
 
+concurrency:
+  group: flintgrit-main-history
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

@@ -8,6 +8,10 @@ on:
         required: false
         default: 'auto'
 
+concurrency:
+  group: flintgrit-main-history
+  cancel-in-progress: false
+
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest

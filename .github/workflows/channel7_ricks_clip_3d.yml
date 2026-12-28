@@ -8,6 +8,10 @@ on:
         required: false
         default: 'auto'
 
+concurrency:
+  group: flintgrit-main-history
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
