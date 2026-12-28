@@ -1,47 +1,65 @@
 {
-  "episode": "Ep01",
-  "channel": "KhatraCheck",
-  "topic": "अगर हर सुबह आपको सिर्फ़ 100 शब्द बोलने की Limit मिलती?",
-  "best_title": "Agar Din Mein Sirf 100 Shabd Bolne Ki Limit Ho? 😱 #shorts",
-  "titles": [
-    "Agar Din Mein Sirf 100 Shabd Bolne Ki Limit Ho? 😱 #shorts",
-    "Sirf 100 Shabd! Dadaji Ke 99 Wale Lifafe Ka Raaz #shorts",
-    "99 Words Left... Aakhri Shabd Kise Bologe? #shorts",
-    "Is Shehar Mein 101wa Shabd Bola Toh Seedha Jail! #shorts",
-    "What If You Only Had 100 Words Per Day? (Hindi Story) #shorts"
+  "series": "Neela Darwaza",
+  "episode": 4,
+  "title": "Neela Darwaza Ep 4: Tantrik Ki Rekha | 3D Indian Horror Short",
+  "hinglish_hook": "Tantrik ne neele darwaze ke bahar bhasm ki rekha kheench di... par raat ko woh rekha bahar se nahi, ANDAR se toot gayi!",
+  "description": "Neela Darwaza - Episode 4 (Tantrik Ki Rekha). Ammi ke bulane par Tantrik neele darwaze ke bahar bhasm ki pavitra rekha kheenchta hai. Par achanak woh rekha bahar se nahi, ANDAR se toot jaati hai—yaani Chudail pehle se hi haveli ke andar hai! Grand Finale Part 5 (Andar Kon Hai?) agle episode mein.\n\n#DesiHorror #IndianFolklore #Tantrik #Chudail #NeelaDarwaza #HindiHorror #HorrorShorts #3DAnimation",
+  "tags": [
+    "desi horror",
+    "indian folklore horror",
+    "tantrik ki rekha",
+    "chudail story",
+    "neela darwaza episode 4",
+    "hindi horror short",
+    "3d puppet horror",
+    "bhoot ki kahani",
+    "horror reels",
+    "youtube shorts horror"
   ],
-  "description": "Agar har subah uthkar aapko din mein sirf 100 shabd bolne ki limit mile, aur 101wa shabd bolne par seedha jail ho jaaye — toh aap apna aakhri shabd kise kahoge? 😱 Is emotional 'What If' kahani mein jaaniye Dadaji ke 99 wale lifafe ka asli raaz! (Cartoon, fictional story) #shorts #whatif #hindistory #khatracheck #viralstory",
-  "keywords": [
-    "what if hindi story",
-    "sirf 100 shabd",
-    "100 words limit story",
-    "hindi cartoon shorts",
-    "khatracheck",
-    "3d animated hindi story",
-    "emotional twist shorts",
-    "dadaji ki chithi story",
-    "mystery shorts hindi",
-    "hindi moral story shorts",
-    "viral shorts hindi",
-    "what if india",
-    "animated kahani shorts",
-    "short story twist hindi",
-    "hindi voiceover cartoon"
-  ],
-  "tags_under_500_chars": "what if hindi,100 words limit,sirf 100 shabd,hindi cartoon shorts,khatracheck,3d animated story,emotional hindi story,mystery shorts,viral hindi shorts,dadaji story,hindi kahani,what if india,twist story shorts,short cartoon film,youtube shorts india",
   "hashtags": [
-    "#shorts",
-    "#whatif",
-    "#hindistory",
-    "#khatracheck",
-    "#viralshorts"
+    "#DesiHorror",
+    "#HindiHorror",
+    "#Tantrik",
+    "#Chudail",
+    "#NeelaDarwaza",
+    "#IndianFolklore",
+    "#HorrorShorts",
+    "#3DAnimation"
   ],
-  "thumbnail_concepts": [
-    "Teal/orange hero shocked looking at a glowing card reading '99 LEFT' on a crowded Indian street with bold orange text 'SIRF 100 SHABD!'",
-    "Close-up of a mysterious cream envelope stamped '99' with Dadaji silhouetted in the warm dusk background and text 'AAKHRI SHABD?'",
-    "Split screen: Hero behind jail bars on left ('101 WORDS = JAIL') vs Chaiwala holding finger to lips ('SHHH...') on right"
+  "video_file": "neela_darwaza_ep4.mp4",
+  "aspect_ratio": "9:16",
+  "resolution": "720x1280",
+  "fps": 30,
+  "duration_seconds": 26.22,
+  "cast": ["Tantrik", "Kisan", "Ammi", "Chudail"],
+  "locations": ["Tantrik Ritual Courtyard (Diya + Gobo)", "Blue Wooden Haveli Door", "Sacred Ash Circle (Bhasm Rekha)", "Chudail Lantern Stage"],
+  "voiceover": {
+    "language": "hi-IN",
+    "characters": {
+      "Tantrik": {"voice": "Charon", "tempo": "1.14-1.18"},
+      "Kisan": {"voice": "Orus", "tempo": 1.12},
+      "Ammi": {"voice": "Kore", "tempo": 1.16},
+      "Chudail": {"voice": "Kore", "fx": "pitch_down_0.86x_cavern_echo_whisper"}
+    }
+  },
+  "audio_cues": {
+    "j_cut_knocks_seconds": [6.10, 6.60, 7.10],
+    "ash_crack_creak_seconds": [9.60, 1.60],
+    "reveal_seconds": 19.00
+  },
+  "visual_upgrades_applied": [
+    "Direct story continuation from Ep 3 cliffhanger (calling the Tantrik)",
+    "1-line-1-shot Visual-First staging with zero repeat angles",
+    "Full 3D Tantrik puppet with crisp Tripundra white ash tilak, red tika, grey sage beard, jata bun & rudraksha mala",
+    "Animated glowing sacred ash circle (bhasm rekha) cracking open from inside with blue clawed hand pushing through",
+    "Warm-to-cold icy blue horror shift + FogExp2 + film grain + teal/orange grade + 2-frame reveal flash",
+    "4 distinct Hindi voices + Chudail cavern whisper FX + Part 5 Grand Finale end card"
   ],
-  "engine_used": "whatif.py (SignHindi.ttf) + desi_sfx.mp3",
-  "duration_sec": 53.5,
-  "resolution": "720x1280 (9:16)"
+  "script_hi": "तांत्रिक: मैंने नीले दरवाज़े के बाहर... भस्म की रेखा खींच दी है।\nकिसान: पर बाबा... रात में ये दरवाज़ा फिर खड़का तो?\nअम्मी: हाय राम! रेखा टूट गई... पर बाहर से नहीं—अंदर से!\nतांत्रिक: तो वह बाहर नहीं... पहले से ही अंदर है!\nचुड़ैल: तांत्रिक... तेरी रेखा भी छोटी पड़ गई।",
+  "next_episode": {
+    "episode": 5,
+    "title": "Andar Kon Hai? (Season Finale)",
+    "cast": ["Full Cast", "Chudail"]
+  },
+  "created_at": "2026-12-27T05:14:00+05:30"
 }
