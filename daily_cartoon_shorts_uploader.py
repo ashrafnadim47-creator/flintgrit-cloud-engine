@@ -179,7 +179,13 @@ def fetch_drive_json_metadata(folder_html: str, stem: str):
     """Only match metadata JSON or Google Doc belonging to THIS exact video stem (never reuse another video's doc)."""
     clean_stem = re.sub(r'\.mp4.*$', '', str(stem), flags=re.IGNORECASE).strip()
     stem_low = clean_stem.lower()
-    candidates = {f"{stem_low}.json", f"{stem_low}-metadata.json", f"{stem_low}_meta.json", f"{stem_low}_metadata.json"}
+    base_stem = re.sub(r'[-_](shorts?|video)$', '', stem_low).strip()
+    candidates = {
+        f"{stem_low}.json", f"{stem_low}-meta.json", f"{stem_low}-metadata.json",
+        f"{stem_low}_meta.json", f"{stem_low}_metadata.json",
+        f"{base_stem}.json", f"{base_stem}-meta.json", f"{base_stem}-metadata.json",
+        f"{base_stem}_meta.json", f"{base_stem}_metadata.json",
+    }
     for item in re.finditer(r'aria-label="([^"]*\.json)[^"]*"', folder_html):
         raw_name = item.group(1).strip()
         norm_name = re.sub(r'\s+(Shared folder|Video Shared).*$', '', raw_name, flags=re.IGNORECASE).strip().lower()
@@ -200,7 +206,7 @@ def fetch_drive_json_metadata(folder_html: str, stem: str):
     for item in re.finditer(r'aria-label="([^"]+)"', folder_html):
         name = item.group(1).strip()
         name_low = name.lower()
-        if any(ext in name_low for ext in (".mp4", ".png", ".jpg", ".jpeg", ".json", ".zip")):
+        if any(ext in name_low for ext in (".mp4", ".png", ".jpg", ".jpeg", ".json", ".zip", "storyboard", "shotlist", "shot_list", "shot-list")):
             continue
         name_clean = re.sub(r'[-_]+', ' ', name_low)
         match_prefix = len(stem_clean) >= 8 and stem_clean[:12] in name_clean
