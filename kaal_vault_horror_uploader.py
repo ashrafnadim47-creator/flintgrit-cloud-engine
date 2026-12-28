@@ -281,15 +281,20 @@ def main():
                 return v
         return None
 
-    def _gemini_fallback(clean_name: str, ch_name: str):
+    def _gemini_fallback(clean_name: str, ch_name: str, desc_hint: str = "", part_tag: str = ""):
         api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not api_key:
             return {}
         try:
+            extra = f"Story context: {desc_hint[:300]}\n" if desc_hint else ""
+            pt = f" Put {part_tag} at the very end." if part_tag else ""
             prompt = (
                 f"Generate JSON only (keys: title, description, tags array of 6 strings) for a YouTube Short on channel '{ch_name}'.\n"
-                f"Topic hint: {clean_name}\n"
-                f"STRICT RULE: Write a catchy, curiosity-gap title in natural Hindi/Hinglish (max 85 chars, include #shorts). Never copy underscores or filenames.\n"
+                f"Topic hint: {clean_name}\n{extra}"
+                f"STRICT RULES:\n"
+                f"- Title MUST be a standalone curiosity/horror hook in Roman Hinglish (max 78 chars), e.g. 'Raat 2 Baje Kuaan Se Mera Naam Kisne Pukara?'.\n"
+                f"- NEVER start with series name, 'Ep 1/2/3/4', 'Episode', or 'Part'.\n"
+                f"- NEVER append '| 3D Indian Horror Short' or SEO pipes.{pt}\n"
                 f"Return raw JSON only."
             )
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
@@ -303,6 +308,20 @@ def main():
             print(f"[HorrorUploader] Gemini title fallback skipped: {ge}", flush=True)
             return {}
 
+    def _strip_ep_and_seo(raw_t: str):
+        part_tag = ""
+        m_ep = re.search(r'\b(?:ep|episode|part)\.?\s*(\d{1,3})\b', raw_t, flags=re.IGNORECASE)
+        if m_ep:
+            part_tag = f"#Part{int(m_ep.group(1))}"
+        # Strip robotic SEO pipe suffixes like "| 3D Indian Horror Short"
+        t = re.sub(r'\s*\|\s*(?:3d\s+)?(?:indian\s+)?(?:hindi\s+)?(?:horror|mystery|scary|thriller|animated|animation|story|stories|shorts?|darwaza\s*tales|kaal\s*vault).*$', '', raw_t, flags=re.IGNORECASE)
+        # Strip leading "Neela Darwaza Ep 2:" / "Ep 4 -" / "Part 3:" prefixes
+        had_ep_prefix = bool(re.match(r'^.*?\b(?:ep|episode|part)\.?\s*\d{1,3}\s*[:\-–—|]', t, flags=re.IGNORECASE))
+        if had_ep_prefix:
+            t = re.sub(r'^.*?\b(?:ep|episode|part)\.?\s*\d{1,3}\s*[:\-–—|]\s*', '', t, flags=re.IGNORECASE)
+        t = re.sub(r'\s{2,}', ' ', t).strip(" :-–—|")
+        return t, part_tag, had_ep_prefix
+
     suffix = (os.environ.get("CHANNEL_TITLE_SUFFIX") or os.environ.get("TITLE_SUFFIX") or "").strip()
     base_title = _clean_title(chosen_unit["name"])
     meta_title = _pick(meta, "title", "youtube_title", "youtubeTitle", "video_title", "headline")
@@ -311,8 +330,17 @@ def main():
     if isinstance(meta_tags, str):
         meta_tags = [t.strip().lstrip("#") for t in re.split(r"[,;\s]+", meta_tags) if t.strip()]
 
+    part_tag = ""
+    if meta_title:
+        cleaned_mt, part_tag, had_ep = _strip_ep_and_seo(meta_title)
+        if had_ep or len(cleaned_mt) < 18:
+            gm = _gemini_fallback(cleaned_mt or base_title, os.environ.get("CHANNEL_NAME", "Stories"), meta_desc or "", part_tag)
+            meta_title = (_pick(gm, "title") if isinstance(gm, dict) else None) or cleaned_mt
+        else:
+            meta_title = cleaned_mt
+
     if not meta_title:
-        gm = _gemini_fallback(base_title, os.environ.get("CHANNEL_NAME", "Stories"))
+        gm = _gemini_fallback(base_title, os.environ.get("CHANNEL_NAME", "Stories"), meta_desc or "", part_tag)
         if isinstance(gm, dict):
             meta_title = _pick(gm, "title")
             if not meta_desc:
@@ -321,8 +349,10 @@ def main():
                 meta_tags = _pick(gm, "tags")
 
     title = meta_title or (f"{base_title} {suffix}".strip() if suffix else base_title)
-    if meta_title and suffix and "#short" not in meta_title.lower():
-        title = f"{meta_title} #shorts"
+    if part_tag and part_tag.lower() not in title.lower():
+        title = f"{title} {part_tag}".strip()
+    if meta_title and suffix and "#short" not in title.lower():
+        title = f"{title} #shorts"
     default_desc_line = os.environ.get("CHANNEL_DESC_LINE", "Subscribe for daily stories!").strip()
     desc = meta_desc or f"{title}\n\n{default_desc_line}"
     env_tags = [t.strip() for t in os.environ.get("CHANNEL_TAGS", "").split(",") if t.strip()]
