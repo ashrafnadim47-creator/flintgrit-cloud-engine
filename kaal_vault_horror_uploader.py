@@ -265,19 +265,68 @@ def main():
 
     def _clean_title(raw_name: str) -> str:
         s = re.sub(r'\.mp4.*$', '', str(raw_name), flags=re.IGNORECASE)
-        s = re.sub(r'\b(Shared folder|Video Shared|Shorts 9x16|9x16)\b', '', s, flags=re.IGNORECASE)
+        s = re.sub(r'\b(Shared folder|Video Shared|Shorts 9x16|9x16|16x9|Hybrid|Final)\b', '', s, flags=re.IGNORECASE)
         s = re.sub(r'^\d{4}[-_\s]+\d{2}[-_\s]+\d{2}[-_\s]*', '', s)
+        s = re.sub(r'[-_\s]*\b20\d{6}\b[-_\s]*', ' ', s)
         s = re.sub(r'^\d{1,3}[-_\s]+', '', s)
         s = s.replace("_", " ").replace("-", " ")
         return re.sub(r'\s+', ' ', s).strip()
 
+    def _pick(d: dict, *keys):
+        for k in keys:
+            v = d.get(k)
+            if isinstance(v, str) and v.strip():
+                return v.strip()
+            if isinstance(v, list) and v:
+                return v
+        return None
+
+    def _gemini_fallback(clean_name: str, ch_name: str):
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            return {}
+        try:
+            prompt = (
+                f"Generate JSON only (keys: title, description, tags array of 6 strings) for a YouTube Short on channel '{ch_name}'.\n"
+                f"Topic hint: {clean_name}\n"
+                f"STRICT RULE: Write a catchy, curiosity-gap title in natural Hindi/Hinglish (max 85 chars, include #shorts). Never copy underscores or filenames.\n"
+                f"Return raw JSON only."
+            )
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=20)
+            if r.status_code != 200:
+                return {}
+            txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            txt = re.sub(r"^```json\s*|\s*```$", "", txt)
+            return json.loads(txt)
+        except Exception as ge:
+            print(f"[HorrorUploader] Gemini title fallback skipped: {ge}", flush=True)
+            return {}
+
     suffix = (os.environ.get("CHANNEL_TITLE_SUFFIX") or os.environ.get("TITLE_SUFFIX") or "").strip()
     base_title = _clean_title(chosen_unit["name"])
-    title = meta.get("title") or (f"{base_title} {suffix}".strip() if suffix else base_title)
+    meta_title = _pick(meta, "title", "youtube_title", "youtubeTitle", "video_title", "headline")
+    meta_desc = _pick(meta, "description", "youtube_description", "caption", "summary")
+    meta_tags = _pick(meta, "tags", "keywords", "hashtags")
+    if isinstance(meta_tags, str):
+        meta_tags = [t.strip().lstrip("#") for t in re.split(r"[,;\s]+", meta_tags) if t.strip()]
+
+    if not meta_title:
+        gm = _gemini_fallback(base_title, os.environ.get("CHANNEL_NAME", "Stories"))
+        if isinstance(gm, dict):
+            meta_title = _pick(gm, "title")
+            if not meta_desc:
+                meta_desc = _pick(gm, "description")
+            if not meta_tags:
+                meta_tags = _pick(gm, "tags")
+
+    title = meta_title or (f"{base_title} {suffix}".strip() if suffix else base_title)
+    if meta_title and suffix and "#short" not in meta_title.lower():
+        title = f"{meta_title} #shorts"
     default_desc_line = os.environ.get("CHANNEL_DESC_LINE", "Subscribe for daily stories!").strip()
-    desc = meta.get("description") or f"{title}\n\n{default_desc_line}"
+    desc = meta_desc or f"{title}\n\n{default_desc_line}"
     env_tags = [t.strip() for t in os.environ.get("CHANNEL_TAGS", "").split(",") if t.strip()]
-    raw_tags = meta.get("tags") or env_tags or ["hindi stories", "shorts", "storytelling"]
+    raw_tags = meta_tags or env_tags or ["hindi stories", "shorts", "storytelling"]
     clean_tags = []
     total_len = 0
     for t in raw_tags:
