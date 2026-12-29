@@ -1,65 +1,68 @@
 {
   "series": "Neela Darwaza",
-  "episode": 4,
-  "title": "Neela Darwaza Ep 4: Tantrik Ki Rekha | 3D Indian Horror Short",
-  "hinglish_hook": "Tantrik ne neele darwaze ke bahar bhasm ki rekha kheench di... par raat ko woh rekha bahar se nahi, ANDAR se toot gayi!",
-  "description": "Neela Darwaza - Episode 4 (Tantrik Ki Rekha). Ammi ke bulane par Tantrik neele darwaze ke bahar bhasm ki pavitra rekha kheenchta hai. Par achanak woh rekha bahar se nahi, ANDAR se toot jaati hai—yaani Chudail pehle se hi haveli ke andar hai! Grand Finale Part 5 (Andar Kon Hai?) agle episode mein.\n\n#DesiHorror #IndianFolklore #Tantrik #Chudail #NeelaDarwaza #HindiHorror #HorrorShorts #3DAnimation",
+  "episode": 5,
+  "title": "Neela Darwaza Ep 5 (Season Finale): Andar Kon Hai? | 3D Indian Horror Short",
+  "hinglish_hook": "Tantrik ka diya achanak NEELA jal utha... aur Dadi ke chashme ke peeche sabse bada raaz khul gaya!",
+  "description": "Neela Darwaza - Episode 5 (Season 1 Grand Finale: Andar Kon Hai?). Tantrik ka diya achanak neeli aag se jal uthta hai—nishani ki Chudail wahin khadi hai. Jab Ammi poochti hain ki sab theek hain na, tab Dadi ke chashme aur neele darwaze ka sabse bada raaz khulta hai! Season 2 jald aa raha hai.\n\n#DesiHorror #IndianFolklore #NeelaDarwaza #SeasonFinale #Chudail #Tantrik #HindiHorror #HorrorShorts #3DAnimation",
   "tags": [
     "desi horror",
     "indian folklore horror",
-    "tantrik ki rekha",
+    "neela darwaza episode 5",
+    "neela darwaza finale",
+    "andar kon hai",
     "chudail story",
-    "neela darwaza episode 4",
+    "tantrik",
     "hindi horror short",
     "3d puppet horror",
     "bhoot ki kahani",
-    "horror reels",
     "youtube shorts horror"
   ],
   "hashtags": [
     "#DesiHorror",
     "#HindiHorror",
-    "#Tantrik",
-    "#Chudail",
     "#NeelaDarwaza",
+    "#SeasonFinale",
+    "#Chudail",
     "#IndianFolklore",
     "#HorrorShorts",
     "#3DAnimation"
   ],
-  "video_file": "neela_darwaza_ep4.mp4",
+  "video_file": "neela_darwaza_ep5.mp4",
   "aspect_ratio": "9:16",
   "resolution": "720x1280",
   "fps": 30,
   "duration_seconds": 26.22,
-  "cast": ["Tantrik", "Kisan", "Ammi", "Chudail"],
-  "locations": ["Tantrik Ritual Courtyard (Diya + Gobo)", "Blue Wooden Haveli Door", "Sacred Ash Circle (Bhasm Rekha)", "Chudail Lantern Stage"],
+  "cast": ["Tantrik", "Ammi", "Dadi", "Chudail", "Kisan"],
+  "locations": ["Tantrik Ritual Chamber (Blue Diya)", "Warm Brick Room", "Dadi Electric-Blue Spectacles ECU", "Chudail Blue-Flame Stage", "Opening Blue Wooden Haveli Door"],
   "voiceover": {
     "language": "hi-IN",
     "characters": {
-      "Tantrik": {"voice": "Charon", "tempo": "1.14-1.18"},
-      "Kisan": {"voice": "Orus", "tempo": 1.12},
-      "Ammi": {"voice": "Kore", "tempo": 1.16},
-      "Chudail": {"voice": "Kore", "fx": "pitch_down_0.86x_cavern_echo_whisper"}
+      "Tantrik": {"voice": "Charon", "tempo": 1.18},
+      "Ammi": {"voice": "Kore", "tempo": 1.12},
+      "Dadi": {"voice": "Aoede", "tempo": 1.10},
+      "Chudail": {"voice": "Kore", "fx": "pitch_down_0.85x_cavern_echo_whisper"},
+      "Kisan": {"voice": "Orus", "tempo": 1.12}
     }
   },
   "audio_cues": {
-    "j_cut_knocks_seconds": [6.10, 6.60, 7.10],
-    "ash_crack_creak_seconds": [9.60, 1.60],
-    "reveal_seconds": 19.00
+    "creak_seconds": [9.40, 1.60],
+    "reveal_seconds": 13.65,
+    "knocks_seconds": [20.40, 20.90, 21.40]
   },
   "visual_upgrades_applied": [
-    "Direct story continuation from Ep 3 cliffhanger (calling the Tantrik)",
-    "1-line-1-shot Visual-First staging with zero repeat angles",
-    "Full 3D Tantrik puppet with crisp Tripundra white ash tilak, red tika, grey sage beard, jata bun & rudraksha mala",
-    "Animated glowing sacred ash circle (bhasm rekha) cracking open from inside with blue clawed hand pushing through",
-    "Warm-to-cold icy blue horror shift + FogExp2 + film grain + teal/orange grade + 2-frame reveal flash",
-    "4 distinct Hindi voices + Chudail cavern whisper FX + Part 5 Grand Finale end card"
+    "Full 5-character Season 1 Finale resolving Ep 1-4 thread + launching Season 2",
+    "Animated brass diya flame transitioning from warm orange to supernatural electric blue",
+    "Dadi wearing glowing electric-blue round gold spectacles during twist line",
+    "Chudail with soft electric-blue flame halo, lantern glow, fangs & zero-blink stare",
+    "Blue Wooden Haveli Door physically swinging open with glowing crack on finale line",
+    "5 distinct Hindi voices + Chudail whisper FX + Beneath the Iron Bell BGM + Season 2 cliffhanger card"
   ],
-  "script_hi": "तांत्रिक: मैंने नीले दरवाज़े के बाहर... भस्म की रेखा खींच दी है।\nकिसान: पर बाबा... रात में ये दरवाज़ा फिर खड़का तो?\nअम्मी: हाय राम! रेखा टूट गई... पर बाहर से नहीं—अंदर से!\nतांत्रिक: तो वह बाहर नहीं... पहले से ही अंदर है!\nचुड़ैल: तांत्रिक... तेरी रेखा भी छोटी पड़ गई।",
+  "script_hi": "तांत्रिक: असली आग कभी नीली नहीं होती... वह यहीं खड़ी है!\nअम्मी: दादी... छुटकी... तुम सब ठीक तो हो ना?\nदादी: हाँ बेटी... अब तो घर में कोई डर नहीं है।\nचुड़ैल: क्योंकि दरवाज़ा तो... तुमने कभी बंद किया ही नहीं था।\nकिसान: भागो... नीला दरवाज़ा अब खुल चुका है!",
   "next_episode": {
-    "episode": 5,
-    "title": "Andar Kon Hai? (Season Finale)",
-    "cast": ["Full Cast", "Chudail"]
+    "season": 2,
+    "episode": 1,
+    "title": "Season 2 Premiere (New Indian Folklore Horror Arc)",
+    "note": "Season 1 (Ep 1-5) complete!"
   },
-  "created_at": "2026-12-27T05:14:00+05:30"
+  "created_at": "2026-12-28T05:52:00+05:30"
 }
