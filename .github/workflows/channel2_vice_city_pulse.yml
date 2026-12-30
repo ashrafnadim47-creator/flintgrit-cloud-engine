@@ -9,7 +9,7 @@ on:
         default: 'auto'
 
 concurrency:
-  group: flintgrit-main-history
+  group: flintgrit-channel2_vice_city_pulse
   cancel-in-progress: false
 
 permissions:

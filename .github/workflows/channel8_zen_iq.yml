@@ -9,7 +9,7 @@ on:
         default: 'auto'
 
 concurrency:
-  group: flintgrit-main-history
+  group: flintgrit-channel8_zen_iq
   cancel-in-progress: false
 
 permissions:

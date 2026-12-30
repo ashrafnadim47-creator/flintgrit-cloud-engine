@@ -9,7 +9,7 @@ on:
         default: 'auto'
 
 concurrency:
-  group: flintgrit-main-history
+  group: flintgrit-channel5_daily_cartoon_shorts
   cancel-in-progress: false
 
 permissions:

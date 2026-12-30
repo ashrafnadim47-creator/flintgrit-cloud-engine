@@ -9,7 +9,7 @@ on:
         default: 'auto'
 
 concurrency:
-  group: flintgrit-main-history
+  group: flintgrit-channel9_darwaza_tales
   cancel-in-progress: false
 
 permissions:

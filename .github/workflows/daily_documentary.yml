@@ -1,4 +1,4 @@
-﻿name: Daily AI Geek Documentary
+name: Daily AI Geek Documentary
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
         default: 'auto'
 
 concurrency:
-  group: flintgrit-main-history
+  group: flintgrit-daily_documentary
   cancel-in-progress: false
 
 jobs:

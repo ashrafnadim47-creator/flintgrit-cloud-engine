@@ -13,7 +13,7 @@ on:
         default: 'short'
 
 concurrency:
-  group: flintgrit-main-history
+  group: flintgrit-channel1_shadow_will_unified
   cancel-in-progress: false
 
 permissions:

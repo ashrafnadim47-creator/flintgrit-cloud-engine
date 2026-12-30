@@ -9,7 +9,7 @@ on:
         default: 'auto'
 
 concurrency:
-  group: flintgrit-main-history
+  group: flintgrit-channel7_ricks_clip_3d
   cancel-in-progress: false
 
 permissions:

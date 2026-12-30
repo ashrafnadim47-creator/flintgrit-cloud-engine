@@ -9,7 +9,7 @@ on:
         default: 'auto'
 
 concurrency:
-  group: flintgrit-main-history
+  group: flintgrit-channel3_flint_and_grit
   cancel-in-progress: false
 
 permissions:
