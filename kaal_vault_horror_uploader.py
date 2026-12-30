@@ -8,6 +8,7 @@ CHANNEL 6: KAAL VAULT HINDI (HORROR STUDIO)
 """
 import os, sys, json, re, subprocess, datetime, urllib.request
 from pathlib import Path
+import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
@@ -131,17 +132,20 @@ def main():
 
     hist = load_history()
     done_ids = set()
+    done_names = set()
     for h in hist:
         if h.get("drive_file_id"):
             done_ids.add(h["drive_file_id"])
         for fid in h.get("drive_file_ids", []):
             done_ids.add(fid)
+        if h.get("file_name"):
+            done_names.add(str(h["file_name"]).strip().lower())
     top_items = scrape_items(FOLDER_ID)
 
     # 1) Check dated sub-folders first (contains Part 1 + Part 2 + Thumbnail + SEO)
     chosen_unit = None
     for item in reversed(top_items):
-        if item["id"] in done_ids:
+        if item["id"] in done_ids or item["name"].strip().lower() in done_names:
             continue
         if ".mp4" not in item["name"].lower() and "." not in item["name"]:
             try:
@@ -155,7 +159,7 @@ def main():
 
     # 2) Fallback: group MP4s in root folder by base story name (never upload a single part alone)
     if not chosen_unit:
-        root_mp4s = [x for x in top_items if ".mp4" in x["name"].lower() and x["id"] not in done_ids]
+        root_mp4s = [x for x in top_items if ".mp4" in x["name"].lower() and x["id"] not in done_ids and x["name"].strip().lower() not in done_names]
         if root_mp4s:
             def _base_key(fname: str) -> str:
                 s = re.sub(r'\.mp4$', '', fname, flags=re.IGNORECASE)
@@ -268,6 +272,8 @@ def main():
         s = re.sub(r'\b(Shared folder|Video Shared|Shorts 9x16|9x16|16x9|Hybrid|Final)\b', '', s, flags=re.IGNORECASE)
         s = re.sub(r'^\d{4}[-_\s]+\d{2}[-_\s]+\d{2}[-_\s]*', '', s)
         s = re.sub(r'[-_\s]*\b20\d{6}\b[-_\s]*', ' ', s)
+        s = re.sub(r'\b(khatracheck|darwaza\s*tales|kaal\s*vault)\b', ' ', s, flags=re.IGNORECASE)
+        s = re.sub(r'\b(?:s\d+)?(?:ep|episode|part)\.?\s*\d{1,3}\b', ' ', s, flags=re.IGNORECASE)
         s = re.sub(r'^\d{1,3}[-_\s]+', '', s)
         s = s.replace("_", " ").replace("-", " ")
         return re.sub(r'\s+', ' ', s).strip()
@@ -314,17 +320,21 @@ def main():
         if m_ep:
             part_tag = f"#Part{int(m_ep.group(1))}"
         # Strip robotic SEO pipe suffixes like "| 3D Indian Horror Short"
-        t = re.sub(r'\s*\|\s*(?:3d\s+)?(?:indian\s+)?(?:hindi\s+)?(?:horror|mystery|scary|thriller|animated|animation|story|stories|shorts?|darwaza\s*tales|kaal\s*vault).*$', '', raw_t, flags=re.IGNORECASE)
-        # Strip leading "Neela Darwaza Ep 2:" / "Ep 4 -" / "Part 3:" prefixes
-        had_ep_prefix = bool(re.match(r'^.*?\b(?:ep|episode|part)\.?\s*\d{1,3}\s*[:\-–—|]', t, flags=re.IGNORECASE))
+        t = re.sub(r'\s*\|\s*(?:3d\s+)?(?:indian\s+)?(?:hindi\s+)?(?:horror|mystery|scary|thriller|animated|animation|story|stories|shorts?|darwaza\s*tales|kaal\s*vault|khatracheck).*$', '', raw_t, flags=re.IGNORECASE)
+        # Strip leading "Neela Darwaza Ep 5 (Season Finale):" / "Ep 4 -" / "Part 3:" prefixes
+        had_ep_prefix = bool(re.match(r'^.*?\b(?:ep|episode|part)\.?\s*\d{1,3}\b(?:\s*\([^)]*\))?\s*[:\-–—|]', t, flags=re.IGNORECASE))
         if had_ep_prefix:
-            t = re.sub(r'^.*?\b(?:ep|episode|part)\.?\s*\d{1,3}\s*[:\-–—|]\s*', '', t, flags=re.IGNORECASE)
+            t = re.sub(r'^.*?\b(?:ep|episode|part)\.?\s*\d{1,3}\b(?:\s*\([^)]*\))?\s*[:\-–—|]\s*', '', t, flags=re.IGNORECASE)
         t = re.sub(r'\s{2,}', ' ', t).strip(" :-–—|")
         return t, part_tag, had_ep_prefix
 
     suffix = (os.environ.get("CHANNEL_TITLE_SUFFIX") or os.environ.get("TITLE_SUFFIX") or "").strip()
     base_title = _clean_title(chosen_unit["name"])
-    meta_title = _pick(meta, "title", "youtube_title", "youtubeTitle", "video_title", "headline")
+    meta_title = _pick(meta, "best_title", "hook_title", "title", "youtube_title", "youtubeTitle", "video_title", "headline")
+    if not meta_title and isinstance(meta.get("titles"), list) and meta["titles"]:
+        first_t = meta["titles"][0]
+        if isinstance(first_t, str) and first_t.strip():
+            meta_title = first_t.strip()
     meta_desc = _pick(meta, "description", "youtube_description", "caption", "summary")
     meta_tags = _pick(meta, "tags", "keywords", "hashtags")
     if isinstance(meta_tags, str):
