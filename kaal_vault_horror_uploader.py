@@ -269,13 +269,13 @@ def main():
 
     def _clean_title(raw_name: str) -> str:
         s = re.sub(r'\.mp4.*$', '', str(raw_name), flags=re.IGNORECASE)
+        s = s.replace("_", " ").replace("-", " ")
         s = re.sub(r'\b(Shared folder|Video Shared|Shorts 9x16|9x16|16x9|Hybrid|Final)\b', '', s, flags=re.IGNORECASE)
-        s = re.sub(r'^\d{4}[-_\s]+\d{2}[-_\s]+\d{2}[-_\s]*', '', s)
-        s = re.sub(r'[-_\s]*\b20\d{6}\b[-_\s]*', ' ', s)
+        s = re.sub(r'^\d{4}\s+\d{2}\s+\d{2}\s*', '', s)
+        s = re.sub(r'\b20\d{6}\b', ' ', s)
         s = re.sub(r'\b(khatracheck|darwaza\s*tales|kaal\s*vault)\b', ' ', s, flags=re.IGNORECASE)
         s = re.sub(r'\b(?:s\d+)?(?:ep|episode|part)\.?\s*\d{1,3}\b', ' ', s, flags=re.IGNORECASE)
-        s = re.sub(r'^\d{1,3}[-_\s]+', '', s)
-        s = s.replace("_", " ").replace("-", " ")
+        s = re.sub(r'^\d{1,3}\s+', '', s)
         return re.sub(r'\s+', ' ', s).strip()
 
     def _pick(d: dict, *keys):
