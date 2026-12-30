@@ -1,68 +1,53 @@
 {
-  "series": "Neela Darwaza",
-  "episode": 5,
-  "title": "Neela Darwaza Ep 5 (Season Finale): Andar Kon Hai? | 3D Indian Horror Short",
-  "hinglish_hook": "Tantrik ka diya achanak NEELA jal utha... aur Dadi ke chashme ke peeche sabse bada raaz khul gaya!",
-  "description": "Neela Darwaza - Episode 5 (Season 1 Grand Finale: Andar Kon Hai?). Tantrik ka diya achanak neeli aag se jal uthta hai—nishani ki Chudail wahin khadi hai. Jab Ammi poochti hain ki sab theek hain na, tab Dadi ke chashme aur neele darwaze ka sabse bada raaz khulta hai! Season 2 jald aa raha hai.\n\n#DesiHorror #IndianFolklore #NeelaDarwaza #SeasonFinale #Chudail #Tantrik #HindiHorror #HorrorShorts #3DAnimation",
-  "tags": [
-    "desi horror",
-    "indian folklore horror",
-    "neela darwaza episode 5",
-    "neela darwaza finale",
-    "andar kon hai",
-    "chudail story",
-    "tantrik",
-    "hindi horror short",
-    "3d puppet horror",
-    "bhoot ki kahani",
-    "youtube shorts horror"
+  "episode": "Ep02",
+  "channel": "KhatraCheck",
+  "topic": "अगर आपके शहर में 'आईने में देखना' ग़ैर-कानूनी होता?",
+  "best_title": "Is Shehar Mein Aaine Mein Dekhna Gair-Kanooni Hai! 😱 #shorts",
+  "titles": [
+    "Is Shehar Mein Aaine Mein Dekhna Gair-Kanooni Hai! 😱 #shorts",
+    "Aaina Dekha Toh 10 Saal Jail! Raat Ko Toote Sheeshe Mein Kaun Tha? #shorts",
+    "What If Mirrors Were Illegal in India? (Hindi Twist Story) #shorts",
+    "Chai Ki Dukaan Ke Neeche Mila Toota Aaina... Phir Jo Hua! #shorts",
+    "Aaina Nahi, Aapke Faisle Sach Dikhate Hain | KhatraCheck Ep 2 #shorts"
   ],
+  "description": "Agar aapke shehar mein subah uthte hi har sheesha dhak diya jaaye, aur aaine mein dekhne par seedha 10 saal ki jail ho — toh aap kya karenge? 😱 Chai ki dukaan ke neeche mile ek chamakte toote aaine ke peeche chhupa hai Dadi ka sabse bada raaz! (Cartoon, fictional story) #shorts #whatif #hindistory #khatracheck #viralstory",
+  "keywords": [
+    "aaina gair kanooni",
+    "mirrors illegal hindi story",
+    "what if hindi story",
+    "khatracheck",
+    "hindi cartoon shorts",
+    "3d animated hindi story",
+    "mystery shorts hindi",
+    "twist story hindi",
+    "toota aaina story",
+    "dadi ka raaz",
+    "viral hindi shorts",
+    "what if india",
+    "emotional twist shorts",
+    "hindi voiceover cartoon",
+    "indian mystery shorts"
+  ],
+  "tags_under_500_chars": "aaina gair kanooni,mirrors illegal hindi,what if hindi,khatracheck,hindi cartoon shorts,3d animated story,mystery shorts hindi,twist story shorts,toota aaina,dadi story hindi,viral shorts india,what if india,hindi kahani,short cartoon film,youtube shorts hindi",
   "hashtags": [
-    "#DesiHorror",
-    "#HindiHorror",
-    "#NeelaDarwaza",
-    "#SeasonFinale",
-    "#Chudail",
-    "#IndianFolklore",
-    "#HorrorShorts",
-    "#3DAnimation"
+    "#shorts",
+    "#whatif",
+    "#hindistory",
+    "#khatracheck",
+    "#viralshorts"
   ],
-  "video_file": "neela_darwaza_ep5.mp4",
-  "aspect_ratio": "9:16",
-  "resolution": "720x1280",
-  "fps": 30,
-  "duration_seconds": 26.22,
-  "cast": ["Tantrik", "Ammi", "Dadi", "Chudail", "Kisan"],
-  "locations": ["Tantrik Ritual Chamber (Blue Diya)", "Warm Brick Room", "Dadi Electric-Blue Spectacles ECU", "Chudail Blue-Flame Stage", "Opening Blue Wooden Haveli Door"],
-  "voiceover": {
-    "language": "hi-IN",
-    "characters": {
-      "Tantrik": {"voice": "Charon", "tempo": 1.18},
-      "Ammi": {"voice": "Kore", "tempo": 1.12},
-      "Dadi": {"voice": "Aoede", "tempo": 1.10},
-      "Chudail": {"voice": "Kore", "fx": "pitch_down_0.85x_cavern_echo_whisper"},
-      "Kisan": {"voice": "Orus", "tempo": 1.12}
-    }
-  },
-  "audio_cues": {
-    "creak_seconds": [9.40, 1.60],
-    "reveal_seconds": 13.65,
-    "knocks_seconds": [20.40, 20.90, 21.40]
-  },
-  "visual_upgrades_applied": [
-    "Full 5-character Season 1 Finale resolving Ep 1-4 thread + launching Season 2",
-    "Animated brass diya flame transitioning from warm orange to supernatural electric blue",
-    "Dadi wearing glowing electric-blue round gold spectacles during twist line",
-    "Chudail with soft electric-blue flame halo, lantern glow, fangs & zero-blink stare",
-    "Blue Wooden Haveli Door physically swinging open with glowing crack on finale line",
-    "5 distinct Hindi voices + Chudail whisper FX + Beneath the Iron Bell BGM + Season 2 cliffhanger card"
+  "thumbnail_concepts": [
+    "Teal/orange hero shocked holding a sharp cracked silver-blue mirror on a dark Indian night street with bold orange text 'AAINA MANA HAI!'",
+    "Split screen: Hero behind jail bars ('10 SAAL JAIL') on left vs Hawaldar knocking with red/blue siren lights on right",
+    "Glowing broken glass shard resting below a crowded chai stall ('चाय') with mysterious caption 'PEECHHE KAUN THA?'"
   ],
-  "script_hi": "तांत्रिक: असली आग कभी नीली नहीं होती... वह यहीं खड़ी है!\nअम्मी: दादी... छुटकी... तुम सब ठीक तो हो ना?\nदादी: हाँ बेटी... अब तो घर में कोई डर नहीं है।\nचुड़ैल: क्योंकि दरवाज़ा तो... तुमने कभी बंद किया ही नहीं था।\nकिसान: भागो... नीला दरवाज़ा अब खुल चुका है!",
-  "next_episode": {
-    "season": 2,
-    "episode": 1,
-    "title": "Season 2 Premiere (New Indian Folklore Horror Arc)",
-    "note": "Season 1 (Ep 1-5) complete!"
-  },
-  "created_at": "2026-12-28T05:52:00+05:30"
+  "upgrades_added": [
+    "Faster pacing: 20 shots in 55.5s (avg 2.8s)",
+    "Zero static shots: continuous dynamic camera movement on every shot",
+    "New custom reusable art props: brokenmirror & shard",
+    "4 Hindi character voices (Narrator, Hawaldar, Dadi, Barber Uncle) + Desi SFX mix"
+  ],
+  "engine_used": "whatif.py (SignHindi.ttf) + desi_sfx.mp3",
+  "duration_sec": 55.5,
+  "resolution": "720x1280 (9:16)"
 }
