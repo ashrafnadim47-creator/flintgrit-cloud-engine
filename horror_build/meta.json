@@ -1,53 +1,28 @@
 {
-  "episode": "Ep02",
-  "channel": "KhatraCheck",
-  "topic": "अगर आपके शहर में 'आईने में देखना' ग़ैर-कानूनी होता?",
-  "best_title": "Is Shehar Mein Aaine Mein Dekhna Gair-Kanooni Hai! 😱 #shorts",
-  "titles": [
-    "Is Shehar Mein Aaine Mein Dekhna Gair-Kanooni Hai! 😱 #shorts",
-    "Aaina Dekha Toh 10 Saal Jail! Raat Ko Toote Sheeshe Mein Kaun Tha? #shorts",
-    "What If Mirrors Were Illegal in India? (Hindi Twist Story) #shorts",
-    "Chai Ki Dukaan Ke Neeche Mila Toota Aaina... Phir Jo Hua! #shorts",
-    "Aaina Nahi, Aapke Faisle Sach Dikhate Hain | KhatraCheck Ep 2 #shorts"
+  "channel": "@KaalVaultHindi",
+  "title": "Topper Ne Exam Se 1 Din Pehle Apni Copy Kyun Phaadi? | Aakhiri Bench Wali Copy (2009) #shorts",
+  "alt_titles": [
+    "Class Topper Ne Sabke Saamne Apni Maths Copy Phaad Di… Asli Sach Rula Dega #shorts",
+    "2009 School Friendship Story: Aakhiri Bench Par Rakhi Aadhi Copy #shorts",
+    "Sab Ne Usko Ghamandi Samjha… Par Agli Subah Jo Mila | Hindi Emotional Story #shorts",
+    "Ek Copy, Do Dost Aur Final Maths Exam (2009) | Kaal Vault Hindi #shorts",
+    "Usne Apni Iklauti Copy Kyun Baanti? | Childhood Nostalgia Shorts #shorts"
   ],
-  "description": "Agar aapke shehar mein subah uthte hi har sheesha dhak diya jaaye, aur aaine mein dekhne par seedha 10 saal ki jail ho — toh aap kya karenge? 😱 Chai ki dukaan ke neeche mile ek chamakte toote aaine ke peeche chhupa hai Dadi ka sabse bada raaz! (Cartoon, fictional story) #shorts #whatif #hindistory #khatracheck #viralstory",
-  "keywords": [
-    "aaina gair kanooni",
-    "mirrors illegal hindi story",
-    "what if hindi story",
-    "khatracheck",
-    "hindi cartoon shorts",
-    "3d animated hindi story",
-    "mystery shorts hindi",
-    "twist story hindi",
-    "toota aaina story",
-    "dadi ka raaz",
-    "viral hindi shorts",
-    "what if india",
-    "emotional twist shorts",
-    "hindi voiceover cartoon",
-    "indian mystery shorts"
+  "pinned_comment": "Aapki school life me bhi aisa koi dost tha jisne bina bole aapka saath diya? Us dost ka naam ya yaad niche comment karo — aur is video ko usse zaroor bhejo!",
+  "thumbnail_hook_options": [
+    "COPY PHAADI?!",
+    "GHAMANDI YA DOST?",
+    "AAKHIRI BENCH 2009"
   ],
-  "tags_under_500_chars": "aaina gair kanooni,mirrors illegal hindi,what if hindi,khatracheck,hindi cartoon shorts,3d animated story,mystery shorts hindi,twist story shorts,toota aaina,dadi story hindi,viral shorts india,what if india,hindi kahani,short cartoon film,youtube shorts hindi",
-  "hashtags": [
-    "#shorts",
-    "#whatif",
-    "#hindistory",
-    "#khatracheck",
-    "#viralshorts"
-  ],
-  "thumbnail_concepts": [
-    "Teal/orange hero shocked holding a sharp cracked silver-blue mirror on a dark Indian night street with bold orange text 'AAINA MANA HAI!'",
-    "Split screen: Hero behind jail bars ('10 SAAL JAIL') on left vs Hawaldar knocking with red/blue siren lights on right",
-    "Glowing broken glass shard resting below a crowded chai stall ('चाय') with mysterious caption 'PEECHHE KAUN THA?'"
-  ],
-  "upgrades_added": [
-    "Faster pacing: 20 shots in 55.5s (avg 2.8s)",
-    "Zero static shots: continuous dynamic camera movement on every shot",
-    "New custom reusable art props: brokenmirror & shard",
-    "4 Hindi character voices (Narrator, Hawaldar, Dadi, Barber Uncle) + Desi SFX mix"
-  ],
-  "engine_used": "whatif.py (SignHindi.ttf) + desi_sfx.mp3",
-  "duration_sec": 55.5,
-  "resolution": "720x1280 (9:16)"
+  "description": "Saal 2009... Final Maths exam se theek 1 din pehle, class topper Kabir ne apni hi copy sabke saamne phaad di! Poori class ko laga wo ghamandi hai — lekin agli subah aakhiri bench par jo mila, usne poori kahani badal di.\n\nHar roz aisi hi dil ko chhoo lene wali bachpan aur friendship ki Hidden Truth kahaniyon ke liye @KaalVaultHindi ko subscribe karein!\n\nTimestamps:\n0:00 Shock Hook — Kabir ne copy kyun phaadi?\n0:07 Bukhaar aur class ka shak\n0:13 School gate par sab hanse\n0:16 Shaam ko gali me mila clue\n0:22 Agli subah aakhiri bench ka sach\n0:30 Kabir ka dil jeet lene wala jawaab\n0:40 Us dost ko bhejo!\n\n#shorts #KaalVaultHindi #HindiStories #FriendshipStory #BachpanKiYaadein #SchoolLife #EmotionalStory #Nostalgia #HiddenTruth #AnimatedShort",
+  "tags": "kaal vault hindi,hindi emotional story,school friendship story,bachpan ki yaadein,2009 school memories,aakhiri bench wali copy,hindi nostalgia shorts,animated hindi story,true friendship story,exam time memories,moral story hindi,youtube shorts hindi,heart touching story,best friend story,indian school life,cartoon nostalgia hindi",
+  "language": "hi-IN",
+  "style": "Pure SVG Paper-Storybook Animated Short v2.0 (Headless Chrome CDP, 2-Voice Dialogue TTS, 0.45s Silence Drop)",
+  "duration_seconds": 44.05,
+  "resolution": "720x1280",
+  "fps": 30,
+  "file_size_mb": 5.33,
+  "video_file": "aakhiri_bench_20261229.mp4",
+  "thumbnail_file": "aakhiri_bench_thumbnail_9x16.png",
+  "created_at": "2026-12-29T01:58:00+05:30"
 }
