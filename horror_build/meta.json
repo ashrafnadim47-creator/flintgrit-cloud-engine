@@ -1,47 +1,79 @@
 {
-  "channel": "@KaalVaultHindi",
-  "channel_url": "https://www.youtube.com/@KaalVaultHindi",
-  "video_file": "maa_roti_20261230.mp4",
-  "thumbnail_file": "maa_roti_thumbnail_9x16.png",
-  "title": "Maa Hamesha Jali Hui Roti Khud Kyun Khaati Thi? 😭❤️ | 2006 Ka Sach #shorts",
-  "alt_titles": [
-    "Maa Ke Thande Roti Ka Asli Raaz (2006) 😭 #shorts",
-    "Jali Hui Roti Maa Kyun Rakhti Thi? Ye Sunke Rona Aa Jayega 🥺 #shorts",
-    "Bachpan Ka Ek Sach Jo Har Ghar Mein Chhupa Tha (2006) ❤️ #shorts",
-    "Khali Atta Dabba Dekh Kar Beta Kyun Ro Pada? 😭 #shorts",
-    "Maa Ki Ek Aadat Jiska Sach 15 Saal Baad Pata Chala 🥺 #shorts"
-  ],
-  "description": "2006 mein ghar ke kitchen se aane wali us khushboo ke peeche ek aisa sach chhupa tha jo bachpan mein kabhi samajh nahi aaya.\n\nHar subah aur har raat, garam aur phooli hui roti hamesha meri steel thali mein aati thi... aur Maa chupchaap sabse thandi, thodi jali hui roti khud rakh leti thi. Mujhe lagta tha shayad unhe wahi pasand hai. Phir ek din jab maine khaali atta dabba dekha, tab samajh aaya ki unke \"mujhe yahi pasand hai\" ke peeche kitna pyaar chhupa tha.\n\nTimestamps:\n0:00 - Jali hui roti kyun?\n0:07 - 2006 ke kitchen ki yaadein\n0:18 - Khali atta dabba aur sach\n0:31 - Maa ke tiffin wala pyaar\n0:40 - Apni Maa ko bhejo ❤️\n\nAgar ye kahani aapke dil ko chhoo gayi, to comment mein \"MAA ❤️\" zaroor likhna aur is video ko apne ghar walo ke saath share karna.\n\n#shorts #hindishorts #emotionalstory #maa #childhoodnostalgia #bachpankiyaadein #2006memories #kaalvaulthindi #hearttouchingstory #familylove #indianmom",
+  "series": "Peepal Ka Phera (Season 2)",
+  "season": 2,
+  "episode": 1,
+  "title": "Raat 2 Baje Peepal Ke Neeche Mera Naam Kisne Pukara?",
+  "pinned_comment": "Agar raat ko peepal ke neeche koi tumhara naam pukare... kya tum peeche mud kar dekhoge? 👀 Sahi jawab dene wale ka comment pin karunga!",
+  "hinglish_hook": "Neela darwaza khulte hi bahar Peepal ke ped par lagi ghanti apne aap bajne lagi... par rassi koi pakad hi nahi raha tha!",
+  "description": "Neela Darwaza khulne ke baad raat 2 baje aangan ke bahar Peepal ke neeche lagi ghanti apne aap bajne lagi. Ammi ne roka tha—peeche mud kar mat dekhna! Par jab Chhutki ne upar dekha toh wahan koi tha hi nahi... phir woh ghanti kaun baja raha tha?\n\nSeason 2, Part 1 — Peepal Ka Phera.\nPart 2 ke liye subscribe aur bell icon zaroor dabao!\n\n#DesiHorror #HindiHorror #IndianFolklore #PeepalKaPhera #Chudail #HorrorShorts #BhootKiKahani #KahaaniKaRaaz",
   "tags": [
-    "maa ki kahani",
-    "emotional hindi shorts",
-    "bachpan ki yaadein",
-    "hindi nostalgia story",
-    "2006 memories india",
-    "jali hui roti story",
-    "heart touching maa story",
-    "kaal vault hindi",
-    "indian mom love",
-    "short moral story hindi",
-    "animated hindi short",
-    "family emotional video",
-    "maa ka pyaar",
-    "nostalgic cartoon story"
+    "desi horror",
+    "indian folklore horror",
+    "peepal ke ped ki kahani",
+    "chudail story",
+    "hindi horror short",
+    "raat 2 baje",
+    "bhoot ki kahani",
+    "neela darwaza season 2",
+    "kahaani ka raaz",
+    "youtube shorts horror",
+    "3d puppet horror"
   ],
-  "pinned_comment": "Sach batana... kya aapke ghar mein bhi Maa ne hamesha aakhiri ya thandi roti khud rakhi hai? 🥺 Comment mein apni Maa ke liye ek ❤️ chhod jaana!",
-  "thumbnail_hook_options": [
-    "JALI ROTI KYUN?!",
-    "MAA KA RAAZ 2006",
-    "KHALI DABBA SACH"
+  "hashtags": [
+    "#DesiHorror",
+    "#HindiHorror",
+    "#IndianFolklore",
+    "#PeepalKaPhera",
+    "#Chudail",
+    "#HorrorShorts",
+    "#KahaaniKaRaaz"
   ],
-  "category": "Family / Nostalgia (D2)",
-  "story_year": 2006,
-  "language": "hi-IN",
-  "style": "Pure Detailed SVG Animation v2.0 (Mini-Remotion Chrome CDP)",
-  "voiceover": "2-voice dialogue TTS (Narrator: Orus, Maa: Aoede)",
-  "duration_seconds": 44.49,
+  "video_file": "peepal_ka_phera_s2ep1.mp4",
+  "aspect_ratio": "9:16",
   "resolution": "720x1280",
   "fps": 30,
-  "file_size_mb": 5.35,
-  "created_at": "2026-12-30T01:53:00+05:30"
+  "duration_seconds": 28.23,
+  "file_size_mb": 2.7,
+  "cast": ["Kisan", "Ammi", "Chhutki", "Chudail"],
+  "locations": [
+    "Moonlit Haveli Courtyard (Peepal Tree & Blue Door)",
+    "Brick Verandah (Ammi & Chhutki Two-Shot)",
+    "Overhanging Peepal Branch & Swinging Brass Ghanti",
+    "Cyan-Lit Peepal Trunk Reveal",
+    "Opening Blue Wooden Door (Blue Claw)"
+  ],
+  "voiceover": {
+    "language": "hi-IN",
+    "characters": {
+      "Kisan": {"voice": "Orus", "tempo": "1.18-1.22"},
+      "Ammi": {"voice": "Kore", "tempo": 1.22},
+      "Chhutki": {"voice": "Leda", "tempo": 1.20},
+      "Chudail": {"voice": "Kore", "fx": "pitch_down_0.86x_cavern_echo_whisper"}
+    }
+  },
+  "bgm": "Beneath the Ancient Banyan (Lyria Indian folklore horror instrumental)",
+  "audio_cues": {
+    "opening_bell_hook_seconds": 0.05,
+    "j_cut_bell_chime_seconds": 11.15,
+    "reveal_drop_seconds": 15.87,
+    "loop_bell_chime_seconds": 23.49,
+    "ending_knocks_seconds": [26.24, 26.54, 26.84],
+    "mean_volume_db": -18.2,
+    "max_volume_db": -3.4
+  },
+  "season_2_upgrades_applied": [
+    "Wider breathing camera framing (z=7.4 to z=12.6, zero tight face crops)",
+    "Bright mobile-ready midnight-blue lighting (exposure 1.28, shadow-lifted grade eq=brightness=0.06:contrast=1.08:saturation=1.12, zero crushing vignette)",
+    "Instant 0.05s brass temple bell hook + seamless loop-ready bell/door ending",
+    "Pre-render QA contact sheet caught & fixed floating bell rope, framing edge, firefly placement, and door claw visibility",
+    "Standalone viral curiosity-gap title (no Ep X prefix or robotic suffix) + ready pinned_comment"
+  ],
+  "script_hi": "किसान: अरे! नीला दरवाज़ा खुला है... और बाहर पीपल के नीचे वो घंटी कौन बजा रहा है?\nअम्मी: किसान भैया, रुक जाओ! पीपल से जो भी आवाज़ आए... पीछे मुड़कर मत देखना!\nछुटकी: अम्मी देखो... उस घंटी की रस्सी तो कोई पकड़ ही नहीं रहा...\nचुड़ैल: नाम पुकारना तो... बस बहाना था। अब... तेरी बारी है।\nकिसान: भागो! घंटी फिर बजी... और अब दरवाज़े के पीछे भी कोई खड़ा है!",
+  "next_episode": {
+    "season": 2,
+    "episode": 2,
+    "title": "Peepal Ka Phera — Part 2",
+    "hook_idea": "Tantrik arrives as the brass ghanti rings inside the house itself"
+  },
+  "created_at": "2026-12-29T02:58:00+05:30"
 }
