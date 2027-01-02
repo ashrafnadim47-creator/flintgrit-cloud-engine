@@ -1,79 +1,27 @@
 {
-  "series": "Peepal Ka Phera (Season 2)",
-  "season": 2,
-  "episode": 1,
-  "title": "Raat 2 Baje Peepal Ke Neeche Mera Naam Kisne Pukara?",
-  "pinned_comment": "Agar raat ko peepal ke neeche koi tumhara naam pukare... kya tum peeche mud kar dekhoge? 👀 Sahi jawab dene wale ka comment pin karunga!",
-  "hinglish_hook": "Neela darwaza khulte hi bahar Peepal ke ped par lagi ghanti apne aap bajne lagi... par rassi koi pakad hi nahi raha tha!",
-  "description": "Neela Darwaza khulne ke baad raat 2 baje aangan ke bahar Peepal ke neeche lagi ghanti apne aap bajne lagi. Ammi ne roka tha—peeche mud kar mat dekhna! Par jab Chhutki ne upar dekha toh wahan koi tha hi nahi... phir woh ghanti kaun baja raha tha?\n\nSeason 2, Part 1 — Peepal Ka Phera.\nPart 2 ke liye subscribe aur bell icon zaroor dabao!\n\n#DesiHorror #HindiHorror #IndianFolklore #PeepalKaPhera #Chudail #HorrorShorts #BhootKiKahani #KahaaniKaRaaz",
-  "tags": [
-    "desi horror",
-    "indian folklore horror",
-    "peepal ke ped ki kahani",
-    "chudail story",
-    "hindi horror short",
-    "raat 2 baje",
-    "bhoot ki kahani",
-    "neela darwaza season 2",
-    "kahaani ka raaz",
-    "youtube shorts horror",
-    "3d puppet horror"
+  "title": "Dadaji Har Mahine Khaali Postcard Kyun Bhejte The? 🥺 | 2005 Emotional Hindi Story #shorts",
+  "alt_titles": [
+    "2005 Mein Dadaji Ne Bheja Khaali Card… Aakhiri Kone Ne Rula Diya",
+    "Sabne Kaha Dadaji Bhool Gaye… Par Asli Sach Kuch Aur Tha!",
+    "Khaali Peela Postcard Ka Raaz | Bachpan Nostalgia Story",
+    "Dadaji Ka Akhiri Postcard (2005) — Hindi Emotional Short",
+    "Jo Bina Kuch Kahe Intezaar Kare… Dadaji Ki Kahani"
   ],
-  "hashtags": [
-    "#DesiHorror",
-    "#HindiHorror",
-    "#IndianFolklore",
-    "#PeepalKaPhera",
-    "#Chudail",
-    "#HorrorShorts",
-    "#KahaaniKaRaaz"
+  "pinned_comment": "Aapne apne Dadaji ya Dadi se aakhiri baar kab baat ki thi? Comment mein 'DADAJI' likho agar unki yaad aa gayi 🥺",
+  "thumbnail_hook_options": [
+    "DADAJI KA RAAZ",
+    "KHAALI CARD?",
+    "2005 KA SACH"
   ],
-  "video_file": "peepal_ka_phera_s2ep1.mp4",
-  "aspect_ratio": "9:16",
+  "description": "Saal 2005… Dadaji har mahine ek khaali peela postcard bhejte the. Sabko laga unki yaaddaasht kamzor ho gayi hai, par jab ek dopaher dhoop mein card palatkar dekha, toh kone mein kaampte aksharon ne sabki aankhein bhar di. 🥺\n\n⏱ Timestamps:\n0:00 - 2005 ka khaali postcard hook\n0:09 - Sabki galatfehmi\n0:17 - Dhoop mein mila asli clue\n0:25 - Dadaji ki aawaaz mein sach\n0:38 - Dil ko chhoo lene wala ending\n\n#shorts #hindistory #nostalgia #dadaji #emotionalstory #bachpan #indianfamily #kaalvaulthindi",
+  "tags": "dadaji emotional story,hindi nostalgia shorts,2005 postcard story,indian family story,emotional hindi short,bachpan ki yaadein,kaal vault hindi,heartwarming short story,animated hindi story,paper cutout animation",
+  "language": "hi-IN",
+  "style": "Pure SVG v2.1 Paper-Cutout Animated Hindi Nostalgia Short (2-voice Orus + Charon)",
+  "duration_seconds": 43.82,
   "resolution": "720x1280",
   "fps": 30,
-  "duration_seconds": 28.23,
-  "file_size_mb": 2.7,
-  "cast": ["Kisan", "Ammi", "Chhutki", "Chudail"],
-  "locations": [
-    "Moonlit Haveli Courtyard (Peepal Tree & Blue Door)",
-    "Brick Verandah (Ammi & Chhutki Two-Shot)",
-    "Overhanging Peepal Branch & Swinging Brass Ghanti",
-    "Cyan-Lit Peepal Trunk Reveal",
-    "Opening Blue Wooden Door (Blue Claw)"
-  ],
-  "voiceover": {
-    "language": "hi-IN",
-    "characters": {
-      "Kisan": {"voice": "Orus", "tempo": "1.18-1.22"},
-      "Ammi": {"voice": "Kore", "tempo": 1.22},
-      "Chhutki": {"voice": "Leda", "tempo": 1.20},
-      "Chudail": {"voice": "Kore", "fx": "pitch_down_0.86x_cavern_echo_whisper"}
-    }
-  },
-  "bgm": "Beneath the Ancient Banyan (Lyria Indian folklore horror instrumental)",
-  "audio_cues": {
-    "opening_bell_hook_seconds": 0.05,
-    "j_cut_bell_chime_seconds": 11.15,
-    "reveal_drop_seconds": 15.87,
-    "loop_bell_chime_seconds": 23.49,
-    "ending_knocks_seconds": [26.24, 26.54, 26.84],
-    "mean_volume_db": -18.2,
-    "max_volume_db": -3.4
-  },
-  "season_2_upgrades_applied": [
-    "Wider breathing camera framing (z=7.4 to z=12.6, zero tight face crops)",
-    "Bright mobile-ready midnight-blue lighting (exposure 1.28, shadow-lifted grade eq=brightness=0.06:contrast=1.08:saturation=1.12, zero crushing vignette)",
-    "Instant 0.05s brass temple bell hook + seamless loop-ready bell/door ending",
-    "Pre-render QA contact sheet caught & fixed floating bell rope, framing edge, firefly placement, and door claw visibility",
-    "Standalone viral curiosity-gap title (no Ep X prefix or robotic suffix) + ready pinned_comment"
-  ],
-  "script_hi": "किसान: अरे! नीला दरवाज़ा खुला है... और बाहर पीपल के नीचे वो घंटी कौन बजा रहा है?\nअम्मी: किसान भैया, रुक जाओ! पीपल से जो भी आवाज़ आए... पीछे मुड़कर मत देखना!\nछुटकी: अम्मी देखो... उस घंटी की रस्सी तो कोई पकड़ ही नहीं रहा...\nचुड़ैल: नाम पुकारना तो... बस बहाना था। अब... तेरी बारी है।\nकिसान: भागो! घंटी फिर बजी... और अब दरवाज़े के पीछे भी कोई खड़ा है!",
-  "next_episode": {
-    "season": 2,
-    "episode": 2,
-    "title": "Peepal Ka Phera — Part 2",
-    "hook_idea": "Tantrik arrives as the brass ghanti rings inside the house itself"
-  },
-  "created_at": "2026-12-29T02:58:00+05:30"
+  "file_size_mb": 5.45,
+  "video_file": "dadaji_postcard_20270101.mp4",
+  "thumbnail_file": "dadaji_postcard_thumbnail_9x16.png",
+  "created_at": "2027-01-01T01:40:24+05:30"
 }
