@@ -57,10 +57,11 @@
 | **Chronicle bault (`@ChronicleVaultDoc`)** | `ashrafnadim47@gmail.com` | English | Crazy historical raid / war trick `#shorts` (30–45s). Pause long-form until 1,000 subs. |
 | **Kaal Vault Hindi (`@KaalVaultHindi`)** | `gadha12374842@gmail.com` | Hinglish | Nostalgia cartoon hidden truths (`Doraemon`, `Shinchan`, `Ben 10`, `Oggy`). Bright `@iamnamang` motion style, **NO stiff SVG puppets**, **NO stacked red/white text clutter**. |
 | **KhatraCheck (`@KhatraCheck`)** | `rman23gh@gmail.com` | Hindi/Hinglish | Clean warm-lit 2D cartoon horror/dare `#shorts` (30–45s). Keep glossy-eye clean look, zero long-form for now. |
-| **flint and grit (`@FlintGrit`)** | `oagal882@gmail.com` | Hinglish | Everyday myth-busting yes/no `#shorts` (30–45s). Clean 2.5D visuals, **NO dense citation boxes** (`30 COLLEGES KI STUDY` style banned), zero dangerous medical jargon. |
+| **flint and grit (`@FlintGrit`)** | `oagal882@gmail.com` | Hinglish | Everyday myth-busting yes/no `#shorts` (30–45s). **`@beyondguesses` Macro-Prop Style:** sunlit real-world/photoreal AI close-up hands & Indian props, dappled leaf shadows, shallow DOF blur, **visual metaphors every 2–4s**, **NO dense citation boxes** (`30 COLLEGES KI STUDY` banned), **NO burned-in karaoke clutter** (text only inside props like a thermometer/label), perfect `0:00 ↔ end` loop. |
 | **WhatIf Studio Hindi (`@WhatIfStudioHindi`)** | `hjhjsgshh@gmail.com` | Pure Hindi/Hinglish | Long-form 16:9 (`shots.json` 250–350 shots + `custom_sets.js` 10–14 custom rooms + 14 `cam_move`s + 15+ actions). Zero English mix, zero repeated rooms. |
 | **KathaVox3D (`@KathaVox3D`)** | `hhhh9oooowww@gmail.com` | English | Bizarre true stories / crazy heists `#shorts` (26–34s, result-first hook). `@RicksClips3000` clean visual benchmark, zero repeating sparkle overlay. |
-| **ShadOOWill (`@ShadOOWill`)** | `surinameyadav974@gmail.com` | Hinglish | Science myth-busting `#shorts` (30–42s), 0–1.5s shock hook, clean 2.5D visuals. |
+| **ShadOOWill (`@ShadOOWill`)** | `surinameyadav974@gmail.com` | Hinglish | Science myth-busting `#shorts` (30–42s), 0–1.5s shock hook. **`@beyondguesses` Macro-Prop Style:** sunlit real-world close-up props, shallow DOF, visual metaphors every 2–4s, clean text inside props only, seamless `0:00 ↔ end` loop. |
+| **Vigyan Craft (`@VigyanCraftHindi`)** | Science channel | Hinglish | Myth-busting science `#shorts` (32–45s). **`@beyondguesses` Macro-Prop Style:** tactile real-world macro shots, bright daylight + natural shadows, visual metaphors every 2–4s, zero karaoke clutter, seamless loop ending. |
 
 ---
 
