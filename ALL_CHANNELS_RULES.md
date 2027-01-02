@@ -11,14 +11,25 @@
 - **GOAL:** Reach full YouTube Partner Program (YPP):
   - **Full Ad Revenue:** `1,000 subscribers` + `10M valid Shorts views (90 days)` OR `4,000 public watch hours (12 months)`.
   - **Early Fan Funding:** `500 subscribers` + `3 public uploads (90 days)` + `3M Shorts views (90 days)` OR `3,000 watch hours (12 months)`.
-- **ANTI-REUSED / REPETITIVE CONTENT (CRITICAL):**
-  - Every single video MUST have a **100% original script**, fresh story/angle, distinct scenes & backgrounds, and original narration.
-  - **ZERO** duplicate titles or re-uploads of any story already posted.
-  - **ZERO** repetitive identical templates or reused background loops across consecutive days.
-  - **ZERO** copyrighted TV footage, movie clips, or copyrighted background music.
-  - **ZERO** false, dangerous, or unverified medical/health claims.
+- **ANTI-REUSED & INAUTHENTIC CONTENT POLICY (CRITICAL — YPP 2025/2027):**
+  - YouTube renamed "repetitious content" to **"Inauthentic Content"** — mass-produced, templated, easily replicable, or minimally varied AI videos get **REJECTED / DEMONETIZED**.
+  - Every single video MUST have:
+    - **100% original script & unique creative angle** (never swap 1 word inside the same template).
+    - **Distinct scenes, backgrounds, color moods & camera moves** every episode (zero recycled visual loops or identical slideshows).
+    - **Original commentary / transformation** (zero verbatim scraped articles or unedited Wikipedia readings).
+    - **ZERO reused content:** never upload full TV/anime/cartoon clips, other creators' Shorts, or movie scenes. For nostalgia topics (`Doraemon`, `Shinchan`, etc.), use original artwork/commentary/analysis only.
+- **ADVERTISER-FRIENDLY, SAFETY & COPYRIGHT RULES:**
+  - **Zero copyrighted music/audio/TV themes:** use ONLY synthesized SFX/music, CC0, or YouTube Audio Library.
+  - **Advertiser-friendly:** zero graphic gore/blood/self-harm, zero profanity in titles/thumbnails/first 30s, zero hate speech/harassment, zero dangerous challenges/stunts.
+  - **Medical/Science accuracy:** zero fake cures, dangerous DIY hacks, or unverified medical fear-mongering.
+- **ANTI-SPAM, CLICKBAIT & FAKE ENGAGEMENT:**
+  - **ZERO** duplicate uploads (same title/topic/file) on the same channel OR copied across our other channels.
+  - **ZERO** misleading/fake clickbait titles or thumbnails that do not match the video.
+  - **ZERO** keyword stuffing in descriptions/titles.
+  - **ZERO** sub-for-sub, fake views, or artificial engagement schemes.
 - **COMPLIANCE & METADATA:**
-  - Honest AI disclosure (`containsSyntheticMedia: true`), `selfDeclaredMadeForKids: false`.
+  - Honest AI disclosure (`containsSyntheticMedia: true`) for realistic synthetic media.
+  - `selfDeclaredMadeForKids: false` (never make toddler/kids-only bait on general channels).
   - `#shorts` MANDATORY in every Short's title and tags.
   - Clean 2-line SEO description + relevant hashtags.
   - Lock **ONE single language** per channel (never flip EN ↔ Hindi).
@@ -56,5 +67,5 @@
 ## 4. ONE-TIME POINTER LINE (Paste once in every Gemini Schedule)
 
 ```text
-MASTER RULES POINTER: Before generating every video, check and strictly follow the latest ALL_CHANNELS_RULES.md (YPP Monetization Lock, 100% original script & unique visuals, zero duplicates, max 2 elements on screen, #shorts mandatory, single locked language). If a channel-specific rule exists there for this channel, obey it strictly.
+MASTER RULES POINTER (YPP + INAUTHENTIC CONTENT SAFE): Before generating every video, check and strictly follow the latest ALL_CHANNELS_RULES.md (YPP Monetization Lock, ZERO inauthentic/templated/mass-produced content, ZERO reused clips/music, ZERO duplicates across channels, advertiser-friendly & no misleading clickbait, honest AI disclosure, not made for kids, max 2 elements on screen, #shorts mandatory, single locked language). If a channel-specific rule exists there for this channel, obey it strictly.
 ```
