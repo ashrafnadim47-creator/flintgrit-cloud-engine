@@ -1,4 +1,4 @@
-name: Channel 5 - Daily Cartoon Shorts (Drive → YouTube + Meta)
+name: Channel 5 - Toon Lore Vault (Drive → YouTube + IG/Meta)
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
           pip install --upgrade pip
           pip install requests google-api-python-client google-auth-oauthlib google-auth
 
-      - name: Run Cartoon Shorts Drive → YouTube + Meta Uploader
+      - name: Run Toon Lore Vault Drive → YouTube + IG/Meta Uploader
         env:
           # Drive API + YouTube Channel 5 (Toon Lore Vault = faraznonstop62@gmail.com)
           CARTOON_FOLDER_ID:   "1sIaO2WhNeef3g7u-_OpzOO4DJVazAQmU"

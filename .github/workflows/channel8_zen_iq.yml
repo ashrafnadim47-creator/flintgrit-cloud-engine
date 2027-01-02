@@ -1,4 +1,4 @@
-name: Channel 8 - ZEN IQ Daily (Drive → YouTube Unlisted/Public)
+name: Channel 8 - World Map Rankings @GeoBrandRank (Drive → YouTube)
 
 on:
   workflow_dispatch:
@@ -33,15 +33,15 @@ jobs:
           pip install --upgrade pip
           pip install requests google-api-python-client google-auth-oauthlib google-auth
 
-      - name: Run ZEN IQ Drive → YouTube Uploader
+      - name: Run World Map Rankings Drive → YouTube Uploader
         env:
           CARTOON_FOLDER_ID:    "1C5eX3rwhsiJuZ1jm1wsfkhRr13BW42Cv"
           HISTORY_FILE:         "history_ch8_zen_iq.json"
-          CHANNEL_NAME:         "ZEN IQ"
+          CHANNEL_NAME:         "World Map Rankings"
           CHANNEL_CATEGORY:     "27"
-          TITLE_SUFFIX:         "#shorts #wisdom #zen"
-          CHANNEL_TAGS:         "shorts,zen iq,wisdom,story,mythology,philosophy,hindi"
-          CHANNEL_DESC_LINE:    "Daily 60-second wisdom, mythology, and life-changing stories!"
+          TITLE_SUFFIX:         "#shorts #map #ranking"
+          CHANNEL_TAGS:         "shorts,world map,ranking,brands,geography,facts,empires"
+          CHANNEL_DESC_LINE:    "Daily global brand empires and world map rankings in 60 seconds!"
           PUBLISH_HOUR_IST:     "13"
           UPLOAD_MODE:          ${{ github.event.inputs.mode || (github.event.schedule == '37 0 * * *' && 'upload_unlisted') || (github.event.schedule == '30 7 * * *' && 'make_public') || 'auto' }}
           GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}

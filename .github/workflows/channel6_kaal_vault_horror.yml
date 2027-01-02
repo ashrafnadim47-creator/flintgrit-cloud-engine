@@ -1,4 +1,4 @@
-name: Channel 6 - Kaal Vault Horror (Drive → YouTube Unlisted/Public)
+name: Channel 6 - Kaal Vault Hindi (Drive → YouTube Unlisted/Public)
 
 on:
   workflow_dispatch:
@@ -33,16 +33,16 @@ jobs:
           pip install --upgrade pip
           pip install requests google-api-python-client google-auth-oauthlib google-auth
 
-      - name: Run Kaal Vault Horror Drive → YouTube Uploader
+      - name: Run Kaal Vault Hindi Drive → YouTube Uploader
         env:
           CARTOON_FOLDER_ID:    "18l0a3uCAKErpuBvkQQEchJTFWWZY3SGH"
           HISTORY_FILE:         "history_ch6_kaal_vault_horror.json"
           CHANNEL_NAME:         "Kaal Vault Hindi"
           CHANNEL_CATEGORY:     "24"
-          TITLE_SUFFIX:         "#horror #kahani #scary"
-          CHANNEL_TITLE_SUFFIX: "#horror #kahani #scary"
-          CHANNEL_TAGS:         "horror,hindi horror stories,bhoot ki kahani,kaal vault,darawani kahaniyan,scary"
-          CHANNEL_DESC_LINE:    "Welcome to Kaal Vault Hindi — Bharat ki sabse khaufnak aur an-suni horror kahaniyan!"
+          TITLE_SUFFIX:         "#shorts #cartoon #nostalgia"
+          CHANNEL_TITLE_SUFFIX: "#shorts #cartoon #nostalgia"
+          CHANNEL_TAGS:         "shorts,cartoon,nostalgia,hindi,hidden truth,doraemon,shinchan,kaal vault"
+          CHANNEL_DESC_LINE:    "Welcome to Kaal Vault Hindi — childhood cartoons ke ansune raaz aur nostalgia stories!"
           PUBLISH_HOUR_IST:     "20"
           UPLOAD_MODE:          ${{ github.event.inputs.mode || (github.event.schedule == '37 0 * * *' && 'upload_unlisted') || (github.event.schedule == '30 14 * * *' && 'make_public') || 'auto' }}
           GEMINI_API_KEY:       ${{ secrets.GEMINI_API_KEY }}

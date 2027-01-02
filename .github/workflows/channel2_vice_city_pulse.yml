@@ -1,4 +1,4 @@
-name: Channel 2 - Tech Evolution Daily Drive → YouTube + Meta
+name: Channel 2 - Tech Evolution Daily (Drive → YouTube)
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
           pip install --upgrade pip
           pip install requests google-api-python-client google-auth-oauthlib google-auth
 
-      - name: Run Tech Evolution Drive → YouTube + Meta Uploader
+      - name: Run Tech Evolution Drive → YouTube Uploader
         env:
           CARTOON_FOLDER_ID:    "121YBTn_1ddFIqHVwVBg5GUlnmML3KL6i"
           HISTORY_FILE:         "history_ch2_tech_evolution.json"

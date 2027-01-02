@@ -1,4 +1,4 @@
-name: Channel 1 - Daily Science Shorts (Drive → YouTube)
+name: Channel 1 - ShadOOWill Science Shorts (Drive → YouTube)
 
 on:
   workflow_dispatch:
@@ -36,11 +36,11 @@ jobs:
           pip install --upgrade pip
           pip install requests google-api-python-client google-auth-oauthlib google-auth
 
-      - name: Run Daily Science Shorts Drive → YouTube Uploader
+      - name: Run ShadOOWill Science Shorts Drive → YouTube Uploader
         env:
           CARTOON_FOLDER_ID:    "1Wbq9UIBCN-zNZ_09U9QS2P0h075YfIQ2"
           HISTORY_FILE:         "history_ch1_science_shorts.json"
-          CHANNEL_NAME:         "Daily Science Shorts"
+          CHANNEL_NAME:         "ShadOOWill"
           CHANNEL_CATEGORY:     "28"
           TITLE_SUFFIX:         "#shorts #science #facts"
           CHANNEL_TAGS:         "shorts,science,facts,experiment,physics,tech,hindi"

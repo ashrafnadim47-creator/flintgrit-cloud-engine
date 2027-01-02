@@ -1,4 +1,4 @@
-name: Channel 7 - Ricks Clip 3D Cartoon (Drive → YouTube Unlisted/Public)
+name: Channel 7 - KathaVox3D (Drive → YouTube Unlisted/Public)
 
 on:
   workflow_dispatch:
@@ -32,11 +32,11 @@ jobs:
           pip install --upgrade pip
           pip install requests google-api-python-client google-auth-oauthlib google-auth
 
-      - name: Run Ricks Clip 3D Drive → YouTube Uploader
+      - name: Run KathaVox3D Drive → YouTube Uploader
         env:
           CARTOON_FOLDER_ID:    "1M7A6mZ6Thxi7UjDZf-X5IN1X--pTRvq-"
           HISTORY_FILE:         "history_ch7_ricks_clip_3d.json"
-          CHANNEL_NAME:         "Ricks Clip 3D Cartoon"
+          CHANNEL_NAME:         "KathaVox3D"
           CHANNEL_CATEGORY:     "1"
           TITLE_SUFFIX:         "#shorts #animation #3d"
           CHANNEL_TAGS:         "shorts,3d animation,cartoon,story,facts,viral"
