@@ -361,8 +361,16 @@ def main():
     title = meta_title or (f"{base_title} {suffix}".strip() if suffix else base_title)
     if part_tag and part_tag.lower() not in title.lower():
         title = f"{title} {part_tag}".strip()
-    if meta_title and suffix and "#short" not in title.lower():
-        title = f"{title} #shorts"
+    if "#short" not in title.lower():
+        title = f"{title[:91].rstrip()} #shorts"
+    def _norm_title(t: str) -> str:
+        return re.sub(r'[^a-z0-9]+', ' ', re.sub(r'#\w+', '', str(t).lower())).strip()
+    used_titles = {_norm_title(h.get("title", "")) for h in hist if h.get("title")}
+    if _norm_title(title) and _norm_title(title) in used_titles:
+        print(f"[HorrorUploader] DUPLICATE TITLE SKIP: '{title}' already uploaded! Marking Drive ID done.", flush=True)
+        hist.append({"drive_file_id": chosen_unit["id"], "drive_file_ids": [m["id"] for m in chosen_unit["mp4s"]], "file_name": chosen_unit["name"], "title": title, "yt_video_id": "", "published": True, "skipped_reason": "duplicate_title", "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))})
+        save_history(hist)
+        return
     default_desc_line = os.environ.get("CHANNEL_DESC_LINE", "Subscribe for daily stories!").strip()
     desc = meta_desc or f"{title}\n\n{default_desc_line}"
     env_tags = [t.strip() for t in os.environ.get("CHANNEL_TAGS", "").split(",") if t.strip()]
@@ -423,7 +431,7 @@ def main():
         except Exception as e:
             print(f"[HorrorUploader] Thumbnail warning: {e}", flush=True)
 
-    hist.append({"drive_file_id": chosen_unit["id"], "drive_file_ids": [m["id"] for m in chosen_unit["mp4s"]], "file_name": chosen_unit["name"], "yt_video_id": vid_id, "published": (UPLOAD_MODE != "upload_unlisted"), "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))})
+    hist.append({"drive_file_id": chosen_unit["id"], "drive_file_ids": [m["id"] for m in chosen_unit["mp4s"]], "file_name": chosen_unit["name"], "title": title, "yt_video_id": vid_id, "published": (UPLOAD_MODE != "upload_unlisted"), "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))})
     save_history(hist)
     print(f"[HorrorUploader] SUCCESS: https://youtube.com/watch?v={vid_id}", flush=True)
 

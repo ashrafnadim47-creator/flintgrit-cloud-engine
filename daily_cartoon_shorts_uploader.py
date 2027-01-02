@@ -31,11 +31,12 @@ CHANNEL_DESC_LINE = os.environ.get("CHANNEL_DESC_LINE", "Welcome to Toon Lore Va
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 UPLOAD_MODE = os.environ.get("UPLOAD_MODE", "auto").strip().lower()
 
-def record_history(file_id: str, file_name: str, yt_video_id: str, published: bool = True):
+def record_history(file_id: str, file_name: str, yt_video_id: str, published: bool = True, title: str = ""):
     hist = load_history()
     hist.append({
         "drive_file_id": file_id,
         "file_name": file_name,
+        "title": title,
         "yt_video_id": yt_video_id,
         "published": published,
         "uploaded_at": str(datetime.datetime.now(datetime.timezone.utc))
@@ -368,6 +369,8 @@ def main():
     duplicate_meta = title.lower() in used_titles
     if duplicate_meta:
         title = re.sub(r'[<>]', '', format_clean_title(file_name)).strip()[:98]
+    if "#short" not in title.lower():
+        title = f"{title[:91].rstrip()} #shorts"
     raw_desc = (None if duplicate_meta else drive_meta.get("description")) or (
         f"{title}\n\n"
         f"{CHANNEL_DESC_LINE}\n\n"
@@ -375,7 +378,9 @@ def main():
         + " ".join(f"#{t}" for t in CHANNEL_TAGS[:6])
     )
     description = re.sub(r'[<>]', '', str(raw_desc)).strip()[:4500]
-    tags = drive_meta.get("tags") or CHANNEL_TAGS
+    tags = list(drive_meta.get("tags") or CHANNEL_TAGS)
+    if not any(str(t).strip().lower() == "shorts" for t in tags):
+        tags.insert(0, "shorts")
 
     body = {
         "snippet": {
@@ -399,10 +404,10 @@ def main():
 
     video_id = response.get("id")
     live_url = f"https://youtube.com/shorts/{video_id}"
-    print(f"\n[CartoonUploader] SUCCESS! Video is live on Toon Lore Vault:")
+    print(f"\n[CartoonUploader] SUCCESS! Video is live on {CHANNEL_NAME}:")
     print(f"  URL: {live_url}")
 
-    record_history(file_id, file_name, video_id, published=(UPLOAD_MODE != "upload_unlisted"))
+    record_history(file_id, file_name, video_id, published=(UPLOAD_MODE != "upload_unlisted"), title=title)
     print(f"[CartoonUploader] Recorded in {HISTORY_FILE}. Finished.")
 
     meta_token = os.environ.get("META_PAGE_TOKEN", "").strip()
